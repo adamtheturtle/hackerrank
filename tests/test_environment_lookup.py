@@ -1,4 +1,4 @@
-"""Exercise environment lookups through both public clients."""
+"""Exercise environment name matching through both public clients."""
 
 import pytest
 import respx
