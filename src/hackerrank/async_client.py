@@ -31,6 +31,7 @@ from hackerrank._dict_types import (
     UserDict,
     UserTeamMembershipDict,
 )
+from hackerrank._environment_lookup import environment_by_name
 from hackerrank._interview_template_questions import (
     QUESTION_ADD_PAUSE_SECONDS,
     question_membership_changes,
@@ -1280,6 +1281,20 @@ class AsyncEnvironmentsNamespace(_AsyncNamespace):
             item_type=EnvironmentDict,
         )
         return [Environment.from_dict(data=item) for item in raw_items]
+
+    async def get_by_name(self, *, name: str) -> Environment:
+        """Retrieve the sole exact case-insensitive name match.
+
+        Args:
+            name: The environment's display name.
+
+        Returns:
+            The matching environment.
+
+        Raises:
+            ValueError: The name is unavailable or ambiguous.
+        """
+        return environment_by_name(environments=await self.list(), name=name)
 
     async def get(self, *, environment_id: int) -> Environment:
         """Retrieve a project-question environment.
