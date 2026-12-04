@@ -27,6 +27,7 @@ def _current() -> dict[str, JSONValue]:
         "id": "q1",
         "type": "fullstack",
         "name": "Current name",
+        "status": "active",
         "internal_notes": "Current notes",
         "problem_statement": "Current statement",
         "recommended_duration": 0,
@@ -45,7 +46,12 @@ def _current() -> dict[str, JSONValue]:
 
 
 async def _update(
-    *, asynchronous: bool, changes: QuestionChanges
+    *,
+    asynchronous: bool,
+    changes: QuestionChanges,
+    skip_unchanged: bool = False,
+    expected_type: str | None = None,
+    expected_status: str | None = None,
 ) -> Question | None:
     """Exercise either public client without replacing namespace
     methods.
@@ -53,12 +59,102 @@ async def _update(
     if asynchronous:
         async with AsyncHackerRank(api_key="synthetic") as client:
             return await client.questions.update_metadata(
-                question_id="q1", changes=changes
+                question_id="q1",
+                changes=changes,
+                skip_unchanged=skip_unchanged,
+                expected_type=expected_type,
+                expected_status=expected_status,
             )
     with HackerRank(api_key="synthetic") as sync_client:
         return sync_client.questions.update_metadata(
-            question_id="q1", changes=changes
+            question_id="q1",
+            changes=changes,
+            skip_unchanged=skip_unchanged,
+            expected_type=expected_type,
+            expected_status=expected_status,
         )
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(argnames="asynchronous", argvalues=[False, True])
+@pytest.mark.parametrize(argnames="skip_unchanged", argvalues=[False, True])
+async def test_only_skips_matching_metadata_on_request(
+    *, asynchronous: bool, skip_unchanged: bool
+) -> None:
+    """Compare the returned maximum score to the requested score."""
+    with respx.mock(assert_all_called=False) as router:
+        get = router.get(url=_URL).respond(status_code=200, json=_current())
+        put = router.put(url=_URL + "/").respond(status_code=204)
+        result = await _update(
+            asynchronous=asynchronous,
+            changes=QuestionChanges(score=100.0, name="Current name"),
+            skip_unchanged=skip_unchanged,
+            expected_type="fullstack",
+            expected_status="active",
+        )
+        assert get.call_count == 1
+        assert put.call_count == (0 if skip_unchanged else 1)
+        if skip_unchanged:
+            assert result is not None
+            assert result.id == "q1"
+        else:
+            assert result is None
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(argnames="asynchronous", argvalues=[False, True])
+@pytest.mark.parametrize(
+    argnames="changes",
+    argvalues=[
+        QuestionChanges(name="New name"),
+        QuestionChanges(default_files=[]),
+    ],
+)
+async def test_writes_changed_and_unobservable_fields(
+    *, asynchronous: bool, changes: QuestionChanges
+) -> None:
+    """Fields missing from a read can still be set or cleared."""
+    with respx.mock(assert_all_called=True) as router:
+        get = router.get(url=_URL).respond(status_code=200, json=_current())
+        put = router.put(url=_URL + "/").respond(status_code=204)
+        assert (
+            await _update(
+                asynchronous=asynchronous, changes=changes, skip_unchanged=True
+            )
+            is None
+        )
+        body = parse_api_object(text=put.calls.last.request.content.decode())
+        assert all(
+            body[key] == value for key, value in changes.to_dict().items()
+        )
+        assert get.call_count == put.call_count == 1
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(argnames="asynchronous", argvalues=[False, True])
+@pytest.mark.parametrize(
+    argnames=("expected_type", "expected_status", "message"),
+    argvalues=[("design", None, "has type"), (None, "archived", "has status")],
+)
+async def test_rejects_mismatched_target_before_write(
+    *,
+    asynchronous: bool,
+    expected_type: str | None,
+    expected_status: str | None,
+    message: str,
+) -> None:
+    """Check expectations even when the update would be skipped."""
+    with respx.mock(assert_all_called=True) as router:
+        get = router.get(url=_URL).respond(status_code=200, json=_current())
+        with pytest.raises(expected_exception=ValueError, match=message):
+            _ = await _update(
+                asynchronous=asynchronous,
+                changes=QuestionChanges(name="Current name"),
+                skip_unchanged=True,
+                expected_type=expected_type,
+                expected_status=expected_status,
+            )
+        assert get.call_count == 1
 
 
 @pytest.mark.asyncio
