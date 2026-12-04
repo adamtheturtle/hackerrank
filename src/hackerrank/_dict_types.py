@@ -124,6 +124,7 @@ class QuestionDict(TypedDict):
     problem_statement: NotRequired[str]
     recommended_duration: NotRequired[int]
     tags: NotRequired[list[str]]
+    skills: NotRequired[list[str] | None]
     max_score: NotRequired[float]
     options: NotRequired[list[str]]
     answer: NotRequired[QuestionAnswer | None]

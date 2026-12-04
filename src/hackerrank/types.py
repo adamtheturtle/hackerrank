@@ -571,6 +571,7 @@ class Question:
     has_valid_stacks: bool | None = None
     fullstack_project_details: dict[str, JSONValue] | None = None
     custom_system_prompt: str | None = None
+    skills: list[str] | None = None
 
     @property
     def supports_custom_system_prompt(self) -> bool:
@@ -607,6 +608,7 @@ class Question:
                 "recommended_duration",
             ),
             tags=data.get("tags"),
+            skills=data.get("skills"),
             max_score=data.get("max_score"),
             options=data.get("options"),
             answer=data.get("answer"),
