@@ -1669,12 +1669,14 @@ class QuestionsNamespace(_Namespace):
         *,
         question_id: str,
         changes: QuestionChanges,
+        skip_unchanged: bool = False,
+        expected_type: str | None = None,
+        expected_status: str | None = None,
     ) -> Question | None:
         """Read current metadata and apply selected changes.
 
         Send required fields and only the selected optional fields.
         None preserves a field; empty strings and lists explicitly clear it.
-        Every call writes the merged metadata, even if unchanged.
         The read and write are separate requests without a concurrency lock.
 
         Safe to retry: the write replaces the selected and required fields.
@@ -1682,19 +1684,36 @@ class QuestionsNamespace(_Namespace):
         Args:
             question_id: The id of the question.
             changes: Metadata fields to replace.
+            skip_unchanged: Skip the write when all selected values match
+                those returned by the API. Fields absent from the response
+                still trigger a write.
+            expected_type: Require this question type before updating.
+            expected_status: Require this question status before updating.
 
         Returns:
-            The updated question when returned by the API, otherwise None.
+            The current question when the write is skipped, or the updated
+            question if the API returns one after the write. A write with no
+            response body returns None.
 
         Raises:
             ValueError: If required fields are absent after applying changes,
-                or a custom system prompt is invalid for the question.
+                a custom system prompt is invalid, or the type or status
+                differs from the expected value.
         """
         current = self.get(question_id=question_id)
+        body = question_update_body(
+            question=current,
+            changes=changes,
+            skip_unchanged=skip_unchanged,
+            expected_type=expected_type,
+            expected_status=expected_status,
+        )
+        if body is None:
+            return current
         response = self._request(
             method="PUT",
             url=f"{_API_V3}/questions/{question_id}",
-            json=question_update_body(question=current, changes=changes),
+            json=body,
             params=None,
             files=None,
             repeatable=True,
