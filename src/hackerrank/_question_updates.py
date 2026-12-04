@@ -14,7 +14,9 @@ def question_update_body(
     expected_type: str | None,
     expected_status: str | None,
 ) -> dict[str, JSONValue] | None:
-    """Check the target and build a write body when an update is needed."""
+    """Check the target and build a write body when an update is
+    needed.
+    """
     if expected_type is not None and question.type != expected_type:
         message = (
             f"Question {question.id} has type {question.type!r}, "
