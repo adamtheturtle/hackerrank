@@ -7,9 +7,7 @@ from zipfile import ZIP_DEFLATED, BadZipFile, ZipFile
 import yaml
 from beartype import beartype
 from pydantic import BaseModel, field_validator
-
-# Pydantic YAML leaves its forwarded JSON keyword arguments untyped.
-from pydantic_yaml import to_yaml_str  # pyright: ignore[reportUnknownVariableType]
+from pydantic_yaml import to_yaml_str
 from ruamel.yaml import YAML
 
 _CONFIGURATION_VERSION = 1.0
