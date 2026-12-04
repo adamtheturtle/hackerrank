@@ -2,6 +2,8 @@
 boundary.
 """
 
+from typing import TypedDict, Unpack
+
 import pytest
 import respx
 
@@ -17,6 +19,14 @@ from hackerrank.types import (
 )
 
 _URL = "https://www.hackerrank.com/x/api/v3/questions/q1"
+
+
+class _UpdateOptions(TypedDict, total=False):
+    """Optional arguments forwarded to the public clients."""
+
+    skip_unchanged: bool
+    expected_type: str | None
+    expected_status: str | None
 
 
 def _current() -> dict[str, JSONValue]:
@@ -49,9 +59,7 @@ async def _update(
     *,
     asynchronous: bool,
     changes: QuestionChanges,
-    skip_unchanged: bool = False,
-    expected_type: str | None = None,
-    expected_status: str | None = None,
+    **options: Unpack[_UpdateOptions],
 ) -> Question | None:
     """Exercise either public client without replacing namespace
     methods.
@@ -61,17 +69,17 @@ async def _update(
             return await client.questions.update_metadata(
                 question_id="q1",
                 changes=changes,
-                skip_unchanged=skip_unchanged,
-                expected_type=expected_type,
-                expected_status=expected_status,
+                skip_unchanged=options.get("skip_unchanged", False),
+                expected_type=options.get("expected_type"),
+                expected_status=options.get("expected_status"),
             )
     with HackerRank(api_key="synthetic") as sync_client:
         return sync_client.questions.update_metadata(
             question_id="q1",
             changes=changes,
-            skip_unchanged=skip_unchanged,
-            expected_type=expected_type,
-            expected_status=expected_status,
+            skip_unchanged=options.get("skip_unchanged", False),
+            expected_type=options.get("expected_type"),
+            expected_status=options.get("expected_status"),
         )
 
 
