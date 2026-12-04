@@ -57,6 +57,7 @@ class QuestionType(StrEnum):
     MCQ = "mcq"
     MULTIPLE_MCQ = "multiple_mcq"
     WHITEBOARD = "whiteboard"
+    DESIGN = "design"
     FILE_UPLOAD = "file_upload"
     TEXT_ANSWER = "textAns"
     FULLSTACK = "fullstack"

@@ -38,6 +38,7 @@ def test_response_types_remain_strings(question_type: str) -> None:
         (QuestionType.MCQ, "mcq"),
         (QuestionType.MULTIPLE_MCQ, "multiple_mcq"),
         (QuestionType.WHITEBOARD, "whiteboard"),
+        (QuestionType.DESIGN, "design"),
         (QuestionType.FILE_UPLOAD, "file_upload"),
         (QuestionType.TEXT_ANSWER, "textAns"),
         (QuestionType.FULLSTACK, "fullstack"),
