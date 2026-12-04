@@ -10,7 +10,13 @@ import respx
 
 from hackerrank.async_client import AsyncHackerRank
 from hackerrank.client import HackerRank
-from hackerrank.types import CandidateInvite, Interview, Interviewer, Test
+from hackerrank.types import (
+    CandidateInvite,
+    Interview,
+    Interviewer,
+    JSONValue,
+    Test,
+)
 
 _INTERVIEW_PAYLOAD = {
     "id": "289187",
@@ -45,6 +51,41 @@ _TEST_PAYLOAD = {
     ],
     "sections": {"section-1": {"name": "Core"}},
 }
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(argnames="asynchronous", argvalues=[False, True])
+@pytest.mark.parametrize(
+    argnames=("include_skills", "skills"),
+    argvalues=[
+        (False, None),
+        (True, None),
+        (True, []),
+        (True, ["HTML/CSS/JS"]),
+    ],
+)
+async def test_question_read_exposes_skills(
+    *, asynchronous: bool, include_skills: bool, skills: list[str] | None
+) -> None:
+    """Preserve present and absent skills through the public clients."""
+    payload: dict[str, JSONValue] = {
+        "id": "1",
+        "name": "Example",
+        "type": "design",
+    }
+    if include_skills:
+        payload["skills"] = skills
+    with respx.mock(assert_all_called=True) as router:
+        _ = router.get(
+            url="https://www.hackerrank.com/x/api/v3/questions/1"
+        ).respond(status_code=200, json=payload)
+        if asynchronous:
+            async with AsyncHackerRank(api_key="synthetic") as client:
+                result = await client.questions.get(question_id="1")
+        else:
+            with HackerRank(api_key="synthetic") as sync_client:
+                result = sync_client.questions.get(question_id="1")
+    assert result.skills == skills
 
 
 def test_interview_create_accepts_object_interviewers() -> None:
