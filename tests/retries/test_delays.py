@@ -57,19 +57,24 @@ def test_retry_after_is_honoured(sleeps: list[float]) -> None:
     assert sleeps == [7.0]
 
 
-def test_http_date_retry_after_falls_back_to_backoff(
-    sleeps: list[float],
+@pytest.mark.parametrize(
+    argnames="retry_after",
+    argvalues=["Wed, 21 Oct 2015 07:28:00 GMT", "nan", "inf", "-inf"],
+)
+def test_invalid_retry_after_falls_back_to_backoff(
+    *, sleeps: list[float], retry_after: str
 ) -> None:
-    """An unparsable ``Retry-After`` is ignored, not misread.
+    """Wait for the usual backoff when Retry-After gives no finite delay.
 
     Args:
         sleeps: The recorded delays between attempts.
+        retry_after: A header value that supplies no finite delay.
     """
     transport = ScriptedTransport(
         script=[
             response(
                 status_code=HTTPStatus.TOO_MANY_REQUESTS,
-                headers={"retry-after": "Wed, 21 Oct 2015 07:28:00 GMT"},
+                headers={"retry-after": retry_after},
                 content=b"{}",
             ),
         ],
