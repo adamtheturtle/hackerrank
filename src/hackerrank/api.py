@@ -98,7 +98,7 @@ def _is_query_sequence(value: JSONValue, /) -> TypeGuard[Sequence[JSONValue]]:
     return TypeHint(hint=Sequence[JSONValue]).is_bearable(obj=value)
 
 
-def prepare_operation(
+def prepare_operation(  # noqa: NTR001
     *,
     operation: str,
     path_parameters: Mapping[str, str | int] | None,

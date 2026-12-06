@@ -53,7 +53,7 @@ def _archive_bytes(*, archive: bytes | BinaryIO) -> bytes | None:
         _ = archive.seek(position, 0)  # noqa: KW001 - Positional-only API.
 
 
-def project_upload_context(
+def project_upload_context(  # noqa: NTR001
     *, method: str, url: str, files: MultipartFiles
 ) -> tuple[str, bytes] | None:
     """Identify a project upload whose contents can still be verified."""
