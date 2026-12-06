@@ -9,7 +9,7 @@ from beartype import beartype
 
 
 @beartype
-def _directory_files(
+def _directory_files(  # noqa: NTR001
     *, directory: Path, prefix: Path
 ) -> Iterator[tuple[Path, Path]]:
     """Yield sorted file paths, rejecting symbolic links."""
