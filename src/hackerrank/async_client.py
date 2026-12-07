@@ -325,7 +325,7 @@ class _AsyncNamespace:
         base_url: str,
         headers: dict[str, str],
         retries: int,
-        pause: Callable[[float], Awaitable[None]] = sleep,
+        pause: Callable[[float], Awaitable[None]] = sleep,  # noqa: NOD001 - inherited by public namespaces
     ) -> None:
         """Create a new async namespace.
 

@@ -122,7 +122,7 @@ class _Namespace:
         base_url: str,
         headers: dict[str, str],
         retries: int,
-        pause: Callable[[float], None] = sleep,
+        pause: Callable[[float], None] = sleep,  # noqa: NOD001 - inherited by public namespaces
     ) -> None:
         """Create a new namespace.
 
