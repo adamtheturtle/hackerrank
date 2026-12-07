@@ -34,7 +34,7 @@ _LOGGER = logging.getLogger(name="hackerrank")
 class _RetryLogger:
     """Adapt the standard logger to Tenacity's narrower protocol."""
 
-    # Tenacity's logger protocol accepts level and msg by name or position.
+    # The logger protocol accepts both arguments by name or position.
     @staticmethod
     def log(  # noqa: KW003
         level: int,
