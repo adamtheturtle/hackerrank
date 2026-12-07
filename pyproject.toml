@@ -65,6 +65,7 @@ dev = [
     "no-tuple-returns==2026.12.7",
     "openapi-mock==2026.10.9",
     "prek==0.6.0",
+    "pydoclint==0.12.0",
     "pydocstringformatter==1.0.0",
     "pydocstyle==6.3",
     "pygments==2.21.0",
@@ -258,6 +259,17 @@ SPELLING.spelling-dict = "en_US"
 SPELLING.spelling-private-dict-file = "spelling_private_dict.txt"
 SPELLING.spelling-store-unknown-words = "no"
 
+[tool.pydoclint]
+allow-init-docstring = true
+arg-type-hints-in-docstring = false
+check-class-attributes = false
+check-return-types = false
+check-style-mismatch = true
+check-yield-types = false
+include-stub-files = true
+skip-checking-raises = true
+style = "google"
+
 [tool.interrogate]
 fail-under = 100
 verbose = 2
@@ -346,6 +358,7 @@ ignore_names = [
     "ConflictError",
     "copybutton_exclude",
     "country",
+    "coverage_modules",
     "create",
     "default",
     "default_open_files",
