@@ -38,6 +38,7 @@ class _RetryLogger:
     def log(
         level: int,
         msg: str,
+        /,
         *args: object,
         **kwargs: object,
     ) -> None:
@@ -89,7 +90,7 @@ _TRANSPORT_ERRORS = (httpx.TransportError, httpx2.TransportError)
 
 
 @beartype
-def _is_retryable(exception: BaseException) -> bool:
+def _is_retryable(exception: BaseException, /) -> bool:
     """Return whether an exception represents a transient failure."""
     if isinstance(exception, _TRANSPORT_ERRORS):
         return True
@@ -343,7 +344,7 @@ def request_with_retries(
     )
     attempt = 0
 
-    def _wait(exception: BaseException) -> float:
+    def _wait(exception: BaseException, /) -> float:
         """Calculate the delay after the current attempt."""
         return _wait_seconds(attempt=attempt, exception=exception)
 
@@ -352,7 +353,7 @@ def request_with_retries(
         stop=stop_after_attempt(max_attempt_number=attempts),
         wait=wait_exception(predicate=_wait),
         retry=retry_if_exception(predicate=_is_retryable),
-        before_sleep=lambda state: _before_sleep(  # noqa: KW003
+        before_sleep=lambda state, /: _before_sleep(
             retry_state=state,
             files=files,
         ),
@@ -396,7 +397,7 @@ async def async_request_with_retries(
     )
     attempt = 0
 
-    def _wait(exception: BaseException) -> float:
+    def _wait(exception: BaseException, /) -> float:
         """Calculate the delay after the current attempt."""
         return _wait_seconds(attempt=attempt, exception=exception)
 
@@ -405,7 +406,7 @@ async def async_request_with_retries(
         stop=stop_after_attempt(max_attempt_number=attempts),
         wait=wait_exception(predicate=_wait),
         retry=retry_if_exception(predicate=_is_retryable),
-        before_sleep=lambda state: _before_sleep(  # noqa: KW003
+        before_sleep=lambda state, /: _before_sleep(
             retry_state=state,
             files=files,
         ),
