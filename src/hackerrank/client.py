@@ -548,17 +548,17 @@ class InterviewsNamespace(_Namespace):
             to: New end time.
             notes: New private notes.
             resume_url: New resume URL.
-            interviewers: Interviewer emails, or objects with
-                ``email`` / ``name``. Used with
-                ``replace_interviewers``.
             result_url: New result URL.
             candidate: New candidate details.
             send_email: Whether to send an email.
+            metadata: New metadata.
+            interview_template_id: New template id.
+            interviewers: Interviewer emails, or objects with
+                ``email`` / ``name``. Used with
+                ``replace_interviewers``.
             replace_interviewers: When ``True``, replace the
                 existing interviewer list with
                 ``interviewers``.
-            metadata: New metadata.
-            interview_template_id: New template id.
             ai_assistant_available: Whether the AI assistant
                 is available for this interview.
 
@@ -1446,10 +1446,10 @@ class QuestionsNamespace(_Namespace):
         Args:
             name: Question name.
             type: A QuestionType value or an API type string.
-            internal_notes: Private notes.
-            languages: Supported languages.
             problem_statement: Problem statement.
             recommended_duration: Recommended duration.
+            internal_notes: Private notes.
+            languages: Supported languages.
             tags: Tags.
             options: MCQ options.
             answer: Correct MCQ answer in its original string, integer,
@@ -2408,9 +2408,11 @@ class TestsNamespace(_Namespace):
 
         Args:
             name: The name of the test.
+            duration: Test duration in minutes.
+            role_ids: Role ids associated with the test.
+            experience: Experience-level metadata.
             starttime: Test start time.
             endtime: Test end time.
-            duration: Test duration in minutes.
             instructions: Test instructions.
             locked: Whether the test is locked.
             draft: Whether the test is a draft.
@@ -2421,8 +2423,6 @@ class TestsNamespace(_Namespace):
             master_password: Master password for the test.
             hide_compile_test: Hide compile-test option.
             tags: Tags applied to the test.
-            role_ids: Role ids associated with the test.
-            experience: Experience-level metadata.
             questions: Question ids to include.
             mcq_incorrect_score: Score for incorrect MCQ.
             mcq_correct_score: Score for correct MCQ.
@@ -2835,9 +2835,10 @@ class UsersNamespace(_Namespace):
         Args:
             email: Email address.
             firstname: First name.
+            role: Role.
+            teams: Team ids the user belongs to.
             lastname: Last name.
             country: Country.
-            role: Role.
             send_email: Send invite email flag.
             phone: Phone number.
             questions_permission: Permission level.
@@ -2850,7 +2851,6 @@ class UsersNamespace(_Namespace):
             shared_candidates_permission: Permission level.
             company_admin: Company admin flag.
             team_admin: Team admin flag.
-            teams: Team ids the user belongs to.
 
         Returns:
             The created user.
@@ -4005,6 +4005,10 @@ class APINamespace(_Namespace):
 
         Returns:
             Status, headers and JSON data, including empty or pending results.
+
+        Raises:
+            ValueError: If a SCIM operation is selected without a
+                non-blank scim_api_key.
         """
         prepared = prepare_operation(
             operation=operation,

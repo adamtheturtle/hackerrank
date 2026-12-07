@@ -269,7 +269,6 @@ ignore = [
     ".checkmake-config.ini",
     ".git_archival.txt",
     ".prettierrc",
-    ".pydoclint-baseline",
     ".vale.ini",
     ".yamlfmt",
     "CHANGELOG.md",
