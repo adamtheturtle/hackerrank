@@ -4006,7 +4006,7 @@ class APINamespace(_Namespace):
         Returns:
             Status, headers and JSON data, including empty or pending results.
         """
-        selected, path, params = prepare_operation(
+        prepared = prepare_operation(
             operation=operation,
             path_parameters=path_parameters,
             query=query,
@@ -4014,7 +4014,7 @@ class APINamespace(_Namespace):
         )
         headers = self.headers
         base_url = self.base_url
-        if selected.scim:
+        if prepared.operation.scim:
             if scim_api_key is None or not bool(scim_api_key.strip()):
                 message = "SCIM operations require a separate scim_api_key."
                 raise ValueError(message)
@@ -4022,15 +4022,15 @@ class APINamespace(_Namespace):
             headers = {**headers, "Authorization": f"Bearer {scim_api_key}"}
         response = request_with_retries(
             request=lambda: self.transport(
-                method=selected.method,
-                url=base_url + path,
+                method=prepared.operation.method,
+                url=base_url + prepared.path,
                 headers=headers,
-                params=params,
+                params=prepared.params,
                 json=body,
                 files=None,
             ),
             retries=self.retries,
-            repeatable=selected.method in {"GET", "PUT", "DELETE"},
+            repeatable=prepared.operation.method in {"GET", "PUT", "DELETE"},
             files=None,
         )
         return APIResponse(

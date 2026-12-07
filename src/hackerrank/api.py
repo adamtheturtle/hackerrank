@@ -98,13 +98,22 @@ def _is_query_sequence(value: JSONValue, /) -> TypeGuard[Sequence[JSONValue]]:
     return TypeHint(hint=Sequence[JSONValue]).is_bearable(obj=value)
 
 
+@dataclass(frozen=True, slots=True)
+class PreparedOperation:
+    """A resolved operation and the path and query used on the wire."""
+
+    operation: APIOperation
+    path: str
+    params: dict[str, str | int]
+
+
 def prepare_operation(
     *,
     operation: str,
     path_parameters: Mapping[str, str | int] | None,
     query: Mapping[str, JSONValue] | None,
     body: Mapping[str, JSONValue] | None,
-) -> tuple[APIOperation, str, dict[str, str | int]]:
+) -> PreparedOperation:
     """Resolve a documented operation and encode its path/query inputs."""
     operations = api_operations()
     if operation not in operations:
@@ -153,10 +162,10 @@ def prepare_operation(
         "api_update_question",
     }:
         validate_question_prompt_body(body=body)
-    return (
-        selected,
-        question_write_url(method=selected.method, url=path),
-        params,
+    return PreparedOperation(
+        operation=selected,
+        path=question_write_url(method=selected.method, url=path),
+        params=params,
     )
 
 
