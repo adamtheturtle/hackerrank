@@ -111,3 +111,5 @@ rst_prolog = f"""
 .. |github-owner| replace:: adamtheturtle
 .. |github-repository| replace:: hackerrank
 """
+
+coverage_modules = ["hackerrank"]

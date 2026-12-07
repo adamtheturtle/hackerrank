@@ -347,6 +347,7 @@ ignore_names = [
     "ConflictError",
     "copybutton_exclude",
     "country",
+    "coverage_modules",
     "create",
     "default",
     "default_open_files",
