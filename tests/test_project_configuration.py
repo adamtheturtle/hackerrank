@@ -71,7 +71,7 @@ def test_explicit_configuration_document() -> None:
     """Render the same version and settings as the Python input."""
     settings: ProjectSettings = {
         "has_webserver": False,
-        "readonly_paths": ["tests"],
+        "readonly_paths": ["tests", "012"],
         "scoring": {"command": "grade", "files": ["report.xml"]},
         "ide_config": {
             "default_open_files": ["solution.py"],
@@ -79,6 +79,7 @@ def test_explicit_configuration_document() -> None:
                 "install": "install",
                 "run": "run",
                 "test": "test",
+                "On": "Off",
             },
         },
     }
