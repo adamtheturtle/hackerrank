@@ -496,12 +496,12 @@ async def test_prepared_question_writes_match_wire(
     """Prepared operations describe the exact path sent by the
     client.
     """
-    selected, path, query = prepare_operation(
+    prepared = prepare_operation(
         operation=operation, path_parameters=parameters, query=None, body={}
     )
-    assert path == expected_path
+    assert prepared.path == expected_path
     route = connection.router.route(
-        method=selected.method,
+        method=prepared.operation.method,
         url="https://www.hackerrank.com" + expected_path,
     ).respond(status_code=HTTPStatus.OK, json={})
     async with _client(connection=connection, retries=0) as client:
@@ -509,14 +509,14 @@ async def test_prepared_question_writes_match_wire(
             _ = await client.api.call(
                 operation=operation,
                 path_parameters=parameters,
-                query=query,
+                query=prepared.params,
                 body={},
             )
         else:
             _ = client.api.call(
                 operation=operation,
                 path_parameters=parameters,
-                query=query,
+                query=prepared.params,
                 body={},
             )
     assert route.call_count == 1
