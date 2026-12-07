@@ -108,7 +108,7 @@ def _file_contents(*, files: MultipartFiles) -> Iterator[MultipartContent]:
         files: Files to send as multipart form-data.
 
     Yields:
-        MultipartContent: The content element of each multipart file tuple.
+        The content element of each multipart file tuple.
     """
     if files is None:
         return
