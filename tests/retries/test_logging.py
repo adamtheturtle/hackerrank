@@ -7,14 +7,18 @@ import httpx
 import pytest
 
 from hackerrank.client import HackerRank
+from tests.retries.conftest import SleepRecorder
 from tests.retries.responses import PAGE_BODY, error, ok
 from tests.retries.transports import ScriptedTransport
 
 
-def test_retry_is_logged(caplog: pytest.LogCaptureFixture) -> None:
+def test_retry_is_logged(
+    sleeps: SleepRecorder, caplog: pytest.LogCaptureFixture
+) -> None:
     """Each retry is logged with what went wrong.
 
     Args:
+        sleeps: The recorder used for retry delays.
         caplog: The pytest log capture fixture.
     """
     transport = ScriptedTransport(
@@ -23,7 +27,9 @@ def test_retry_is_logged(caplog: pytest.LogCaptureFixture) -> None:
             ok(content=PAGE_BODY),
         ],
     )
-    client = HackerRank(api_key="key", transport=transport, retries=1)
+    client = HackerRank(
+        pause=sleeps.sync, api_key="key", transport=transport, retries=1
+    )
     with caplog.at_level(level=logging.WARNING, logger="hackerrank"):
         _ = client.tests.list()
     (record,) = caplog.records
@@ -32,11 +38,13 @@ def test_retry_is_logged(caplog: pytest.LogCaptureFixture) -> None:
 
 
 def test_transport_error_retry_names_the_error(
+    sleeps: SleepRecorder,
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     """A retried transport error is named in the log.
 
     Args:
+        sleeps: The recorder used for retry delays.
         caplog: The pytest log capture fixture.
     """
     transport = ScriptedTransport(
@@ -45,7 +53,9 @@ def test_transport_error_retry_names_the_error(
             ok(content=PAGE_BODY),
         ],
     )
-    client = HackerRank(api_key="key", transport=transport, retries=1)
+    client = HackerRank(
+        pause=sleeps.sync, api_key="key", transport=transport, retries=1
+    )
     with caplog.at_level(level=logging.WARNING, logger="hackerrank"):
         _ = client.tests.list()
     (record,) = caplog.records

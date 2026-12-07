@@ -1,33 +1,26 @@
 """Fixtures for retries tests."""
 
-import asyncio
-import time
+from dataclasses import dataclass, field
 
 import pytest
 
 
-@pytest.fixture(name="sleeps", autouse=True)
-def fixture_sleeps(monkeypatch: pytest.MonkeyPatch) -> list[float]:
-    """Record, rather than perform, the delays between attempts.
+@dataclass
+class SleepRecorder:
+    """Record requested delays without waiting."""
 
-    This is autouse so that no test ever really waits.
+    delays: list[float] = field(default_factory=list)
 
-    Args:
-        monkeypatch: The pytest monkeypatch fixture.
+    def sync(self, delay: float) -> None:
+        """Record a synchronous delay."""
+        self.delays.append(delay)
 
-    Returns:
-        The recorded delays, in the order they were requested.
-    """
-    recorded: list[float] = []
-    monkeypatch.setattr(target=time, name="sleep", value=recorded.append)
+    async def async_(self, delay: float) -> None:
+        """Record an asynchronous delay."""
+        self.sync(delay=delay)
 
-    async def _record(delay: float) -> None:
-        """Record an awaited delay without waiting.
 
-        Args:
-            delay: The number of seconds which would be slept.
-        """
-        recorded.append(delay)
-
-    monkeypatch.setattr(target=asyncio, name="sleep", value=_record)
-    return recorded
+@pytest.fixture(name="sleeps")
+def fixture_sleeps() -> SleepRecorder:
+    """Return a recorder scoped to the current test."""
+    return SleepRecorder()

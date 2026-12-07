@@ -7,14 +7,18 @@ from typing import override
 
 from hackerrank._retries import rewind_files
 from hackerrank.client import HackerRank
+from tests.retries.conftest import SleepRecorder
 from tests.retries.responses import ZIP_BODY, error, ok
 from tests.retries.transports import ScriptedTransport
 
 
-def test_file_object_is_rewound_between_attempts(tmp_path: Path) -> None:
+def test_file_object_is_rewound_between_attempts(
+    sleeps: SleepRecorder, tmp_path: Path
+) -> None:
     """The zip is sent in full on every attempt.
 
     Args:
+        sleeps: The recorder used for retry delays.
         tmp_path: A temporary directory to hold the zip.
     """
     transport = ScriptedTransport(
@@ -23,7 +27,9 @@ def test_file_object_is_rewound_between_attempts(tmp_path: Path) -> None:
             ok(content=ZIP_BODY),
         ],
     )
-    client = HackerRank(api_key="key", transport=transport, retries=1)
+    client = HackerRank(
+        pause=sleeps.sync, api_key="key", transport=transport, retries=1
+    )
     zip_path = tmp_path / "project.zip"
     _ = zip_path.write_bytes(data=b"zip-bytes")
     with zip_path.open(mode="rb") as handle:
@@ -34,7 +40,7 @@ def test_file_object_is_rewound_between_attempts(tmp_path: Path) -> None:
     assert transport.file_contents == [b"zip-bytes", b"zip-bytes"]
 
 
-def test_bytes_are_sent_again() -> None:
+def test_bytes_are_sent_again(sleeps: SleepRecorder) -> None:
     """A zip given as bytes is repeatable without rewinding."""
     transport = ScriptedTransport(
         script=[
@@ -42,7 +48,9 @@ def test_bytes_are_sent_again() -> None:
             ok(content=ZIP_BODY),
         ],
     )
-    client = HackerRank(api_key="key", transport=transport, retries=1)
+    client = HackerRank(
+        pause=sleeps.sync, api_key="key", transport=transport, retries=1
+    )
     _ = client.questions.upload_project_zip(question_id="q1", file=b"zip")
     assert transport.file_contents == [b"zip", b"zip"]
 
@@ -70,6 +78,7 @@ def test_seekable_file_is_rewound(tmp_path: Path) -> None:
     """A seekable file is returned to its start.
 
     Args:
+        sleeps: The recorder used for retry delays.
         tmp_path: A temporary directory to hold the file.
     """
     path = tmp_path / "project.zip"

@@ -1,7 +1,7 @@
 """HackerRank for Work API client."""
 
 import builtins
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from http import HTTPStatus
 from pathlib import Path
 from time import sleep
@@ -122,6 +122,7 @@ class _Namespace:
         base_url: str,
         headers: dict[str, str],
         retries: int,
+        pause: Callable[[float], None] = sleep,
     ) -> None:
         """Create a new namespace.
 
@@ -131,11 +132,13 @@ class _Namespace:
             headers: Headers to send with every request.
             retries: The number of times to retry a request
                 which is safe to repeat.
+            pause: The callable used to wait between attempts.
         """
         self.transport = transport
         self.base_url = base_url
         self.headers = headers
         self.retries = retries
+        self._pause = pause
 
     def _request(
         self,
@@ -181,6 +184,7 @@ class _Namespace:
                 files=files,
             ),
             retries=self.retries,
+            pause=self._pause,
             repeatable=repeatable,
             files=files,
         )
@@ -818,6 +822,7 @@ class InterviewTemplatesNamespace(_Namespace):
         base_url: str,
         headers: dict[str, str],
         retries: int,
+        pause: Callable[[float], None] = sleep,
     ) -> None:
         """Create the namespace.
 
@@ -827,12 +832,14 @@ class InterviewTemplatesNamespace(_Namespace):
             headers: Headers to send with every request.
             retries: The number of times to retry a request
                 which is safe to repeat.
+            pause: The callable used to wait between attempts.
         """
         super().__init__(
             transport=transport,
             base_url=base_url,
             headers=headers,
             retries=retries,
+            pause=pause,
         )
         self.explicit_sharing_roles: ExplicitSharingRolesNamespace = (
             ExplicitSharingRolesNamespace(
@@ -840,6 +847,7 @@ class InterviewTemplatesNamespace(_Namespace):
                 base_url=base_url,
                 headers=headers,
                 retries=retries,
+                pause=pause,
             )
         )
 
@@ -1191,7 +1199,7 @@ class InterviewTemplatesNamespace(_Namespace):
                 raise ValueError(message)
             for index, question_id in enumerate(iterable=expected):
                 if index > 0:
-                    sleep(QUESTION_ADD_PAUSE_SECONDS)
+                    self._pause(QUESTION_ADD_PAUSE_SECONDS)
                 _ = self.add_questions(
                     template_id=template_id, question_ids=[question_id]
                 )
@@ -2312,6 +2320,7 @@ class TestsNamespace(_Namespace):
         base_url: str,
         headers: dict[str, str],
         retries: int,
+        pause: Callable[[float], None] = sleep,
     ) -> None:
         """Create the namespace.
 
@@ -2321,18 +2330,21 @@ class TestsNamespace(_Namespace):
             headers: Headers to send with every request.
             retries: The number of times to retry a request
                 which is safe to repeat.
+            pause: The callable used to wait between attempts.
         """
         super().__init__(
             transport=transport,
             base_url=base_url,
             headers=headers,
             retries=retries,
+            pause=pause,
         )
         self.candidates: TestCandidatesNamespace = TestCandidatesNamespace(
             transport=transport,
             base_url=base_url,
             headers=headers,
             retries=retries,
+            pause=pause,
         )
 
     def list(
@@ -3085,6 +3097,7 @@ class TeamsNamespace(_Namespace):
         base_url: str,
         headers: dict[str, str],
         retries: int,
+        pause: Callable[[float], None] = sleep,
     ) -> None:
         """Create the namespace.
 
@@ -3094,18 +3107,21 @@ class TeamsNamespace(_Namespace):
             headers: Headers to send with every request.
             retries: The number of times to retry a request
                 which is safe to repeat.
+            pause: The callable used to wait between attempts.
         """
         super().__init__(
             transport=transport,
             base_url=base_url,
             headers=headers,
             retries=retries,
+            pause=pause,
         )
         self.memberships: TeamMembershipsNamespace = TeamMembershipsNamespace(
             transport=transport,
             base_url=base_url,
             headers=headers,
             retries=retries,
+            pause=pause,
         )
 
     def iter_all(
@@ -3573,6 +3589,7 @@ class ATSNamespace(_Namespace):
         base_url: str,
         headers: dict[str, str],
         retries: int,
+        pause: Callable[[float], None] = sleep,
     ) -> None:
         """Create the ATS namespace.
 
@@ -3582,24 +3599,28 @@ class ATSNamespace(_Namespace):
             headers: Headers to send with every request.
             retries: The number of times to retry a request
                 which is safe to repeat.
+            pause: The callable used to wait between attempts.
         """
         super().__init__(
             transport=transport,
             base_url=base_url,
             headers=headers,
             retries=retries,
+            pause=pause,
         )
         self.codepair: ATSCodePairNamespace = ATSCodePairNamespace(
             transport=transport,
             base_url=base_url,
             headers=headers,
             retries=retries,
+            pause=pause,
         )
         self.codescreen: ATSCodeScreenNamespace = ATSCodeScreenNamespace(
             transport=transport,
             base_url=base_url,
             headers=headers,
             retries=retries,
+            pause=pause,
         )
 
 
@@ -3945,6 +3966,7 @@ class SCIMNamespace(_Namespace):
         base_url: str,
         headers: dict[str, str],
         retries: int,
+        pause: Callable[[float], None] = sleep,
     ) -> None:
         """Create the SCIM namespace.
 
@@ -3954,24 +3976,28 @@ class SCIMNamespace(_Namespace):
             headers: Headers to send with every request.
             retries: The number of times to retry a request
                 which is safe to repeat.
+            pause: The callable used to wait between attempts.
         """
         super().__init__(
             transport=transport,
             base_url=base_url,
             headers=headers,
             retries=retries,
+            pause=pause,
         )
         self.users: SCIMUsersNamespace = SCIMUsersNamespace(
             transport=transport,
             base_url=base_url,
             headers=headers,
             retries=retries,
+            pause=pause,
         )
         self.groups: SCIMGroupsNamespace = SCIMGroupsNamespace(
             transport=transport,
             base_url=base_url,
             headers=headers,
             retries=retries,
+            pause=pause,
         )
 
 
@@ -4030,6 +4056,7 @@ class APINamespace(_Namespace):
                 files=None,
             ),
             retries=self.retries,
+            pause=self._pause,
             repeatable=selected.method in {"GET", "PUT", "DELETE"},
             files=None,
         )
@@ -4057,6 +4084,7 @@ class HackerRank:
         scim_base_url: str = _SCIM_BASE_URL,
         transport: Transport | None = None,
         retries: int = 0,
+        pause: Callable[[float], None] = sleep,
     ) -> None:
         """Create a new HackerRank client.
 
@@ -4080,6 +4108,8 @@ class HackerRank:
                 not created. Each method's own docstring says
                 whether it is safe to retry. Each retry is logged
                 as a warning on the ``hackerrank`` logger.
+            pause: The callable used to wait between attempts and template
+                updates.
         """
         self.base_url: str = base_url.rstrip("/")
         self.scim_base_url: str = scim_base_url.rstrip("/")
@@ -4095,6 +4125,7 @@ class HackerRank:
             base_url=self.base_url,
             headers=headers,
             retries=retries,
+            pause=pause,
         )
         self.api.scim_base_url = self.scim_base_url
         self.interviews: InterviewsNamespace = InterviewsNamespace(
@@ -4102,6 +4133,7 @@ class HackerRank:
             base_url=self.base_url,
             headers=headers,
             retries=retries,
+            pause=pause,
         )
         self.interview_templates: InterviewTemplatesNamespace = (
             InterviewTemplatesNamespace(
@@ -4109,6 +4141,7 @@ class HackerRank:
                 base_url=self.base_url,
                 headers=headers,
                 retries=retries,
+                pause=pause,
             )
         )
         self.environments: EnvironmentsNamespace = EnvironmentsNamespace(
@@ -4116,60 +4149,70 @@ class HackerRank:
             base_url=self.base_url,
             headers=headers,
             retries=retries,
+            pause=pause,
         )
         self.questions: QuestionsNamespace = QuestionsNamespace(
             transport=resolved_transport,
             base_url=self.base_url,
             headers=headers,
             retries=retries,
+            pause=pause,
         )
         self.tests: TestsNamespace = TestsNamespace(
             transport=resolved_transport,
             base_url=self.base_url,
             headers=headers,
             retries=retries,
+            pause=pause,
         )
         self.templates: TemplatesNamespace = TemplatesNamespace(
             transport=resolved_transport,
             base_url=self.base_url,
             headers=headers,
             retries=retries,
+            pause=pause,
         )
         self.candidates: CandidatesNamespace = CandidatesNamespace(
             transport=resolved_transport,
             base_url=self.base_url,
             headers=headers,
             retries=retries,
+            pause=pause,
         )
         self.users: UsersNamespace = UsersNamespace(
             transport=resolved_transport,
             base_url=self.base_url,
             headers=headers,
             retries=retries,
+            pause=pause,
         )
         self.teams: TeamsNamespace = TeamsNamespace(
             transport=resolved_transport,
             base_url=self.base_url,
             headers=headers,
             retries=retries,
+            pause=pause,
         )
         self.audit_logs: AuditLogsNamespace = AuditLogsNamespace(
             transport=resolved_transport,
             base_url=self.base_url,
             headers=headers,
             retries=retries,
+            pause=pause,
         )
         self.ats: ATSNamespace = ATSNamespace(
             transport=resolved_transport,
             base_url=self.base_url,
             headers=headers,
             retries=retries,
+            pause=pause,
         )
         self.scim: SCIMNamespace = SCIMNamespace(
             transport=resolved_transport,
             base_url=self.scim_base_url,
             headers=headers,
             retries=retries,
+            pause=pause,
         )
         if isinstance(resolved_transport, (HTTPXTransport, HTTPX2Transport)):
             self._close = resolved_transport.close
