@@ -41,7 +41,7 @@ Restore archived questions in HackerRank before resuming publication.
 For IDs absent from that list, confirm that the ID and credentials belong to the same account.
 
 Pass the account environment ID to ``questions.create()`` when creating a fullstack question.
-After an environment update, retrieve the question again and check ``environment_id`` before assuming the project switched runtimes.
+After an environment update, retrieve the question again and check ``environment_id`` before assuming the project uses the new environment.
 
 Project directory uploads
 -------------------------
