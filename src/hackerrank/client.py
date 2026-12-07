@@ -4008,7 +4008,7 @@ class APINamespace(_Namespace):
 
         Raises:
             ValueError: If a SCIM operation is selected without a
-                non-blank scim_api_key.
+                non-blank ``scim_api_key``.
         """
         prepared = prepare_operation(
             operation=operation,
