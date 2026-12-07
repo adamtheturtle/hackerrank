@@ -95,7 +95,7 @@ dev = [
     # ``sphinxcontrib-towncrier`` renders unreleased news fragments
     # as Markdown in docs/source/unreleased.md during Sphinx builds.
     "sphinxcontrib-towncrier==0.5.0a0",
-    "strict-kwargs==2026.11.14",
+    "strict-kwargs==2026.12.6",
     "sybil==10.2.0",
     "towncrier==26.9.0",
     "ty==0.0.115",
@@ -164,7 +164,7 @@ lint.per-file-ignores."tests/**/*.py" = [
 lint.unfixable = [
     "ERA001",
 ]
-lint.external = [ "KW001", "NOD", "NTR" ]
+lint.external = [ "KW001", "KW003", "NOD", "NTR" ]
 lint.flake8-tidy-imports.banned-api."operator.attrgetter".msg = "operator.attrgetter is banned: use a lambda instead."
 lint.flake8-tidy-imports.banned-api."typing.cast".msg = """\
     typing.cast is banned: use explicit type narrowing or a typed variable instead.\
@@ -636,3 +636,43 @@ whitelines = 1
 [tool.no_defaults]
 private_only = true
 per_file_enforcement."tests/**" = "all"
+
+[tool.strict_kwargs]
+# Existing callable contracts retained during the KW003 rollout.
+ignore_definitions = [
+    "src.hackerrank._responses.environment_response",
+    "src.hackerrank._responses.interview_items",
+    "src.hackerrank._responses.object_response",
+    "src.hackerrank._retries._RetryLogger.log",
+    "src.hackerrank._retries._is_retryable",
+    "src.hackerrank._retries.async_request_with_retries._wait",
+    "src.hackerrank._retries.request_with_retries._wait",
+    "src.hackerrank.project_configuration.ProjectConfiguration._require_version_one",
+    "src.hackerrank.types.ATSCodePair.from_dict",
+    "src.hackerrank.types.ATSCodeScreen.from_dict",
+    "src.hackerrank.types.AuditLog.from_dict",
+    "src.hackerrank.types.CandidateDetail.from_dict",
+    "src.hackerrank.types.CandidateInvite.from_dict",
+    "src.hackerrank.types.CandidateSearchAttemptResult.from_dict",
+    "src.hackerrank.types.CandidateSearchResult.from_dict",
+    "src.hackerrank.types.Environment.from_dict",
+    "src.hackerrank.types.EnvironmentRuntime.from_dict",
+    "src.hackerrank.types.Interview.from_dict",
+    "src.hackerrank.types.InterviewTemplate.from_dict",
+    "src.hackerrank.types.InterviewTranscript.from_dict",
+    "src.hackerrank.types.InterviewTranscriptMessage.from_dict",
+    "src.hackerrank.types.Interviewer.from_dict",
+    "src.hackerrank.types.Inviter.from_dict",
+    "src.hackerrank.types.Question.from_dict",
+    "src.hackerrank.types.SCIMMessage.from_dict",
+    "src.hackerrank.types.SCIMTeam.from_dict",
+    "src.hackerrank.types.SCIMUser.from_dict",
+    "src.hackerrank.types.Team.from_dict",
+    "src.hackerrank.types.Template.from_dict",
+    "src.hackerrank.types.Test.from_dict",
+    "src.hackerrank.types.TestCandidate.from_dict",
+    "src.hackerrank.types.TestCandidateDetailField.from_dict",
+    "src.hackerrank.types.User.from_dict",
+    "src.hackerrank.types.UserTeamMembership.from_dict",
+    "src.hackerrank.types._json_object",
+]

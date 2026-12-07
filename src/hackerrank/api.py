@@ -79,7 +79,7 @@ def api_operations() -> dict[str, APIOperation]:
     return result
 
 
-def _query_value(value: JSONValue) -> str:
+def _query_value(*, value: JSONValue) -> str:
     """Encode scalar or CSV-array query values without losing booleans."""
     if isinstance(value, bool):
         return "true" if value else "false"

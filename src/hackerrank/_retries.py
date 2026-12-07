@@ -352,7 +352,7 @@ def request_with_retries(
         stop=stop_after_attempt(max_attempt_number=attempts),
         wait=wait_exception(predicate=_wait),
         retry=retry_if_exception(predicate=_is_retryable),
-        before_sleep=lambda state: _before_sleep(
+        before_sleep=lambda state: _before_sleep(  # noqa: KW003
             retry_state=state,
             files=files,
         ),
@@ -405,7 +405,7 @@ async def async_request_with_retries(
         stop=stop_after_attempt(max_attempt_number=attempts),
         wait=wait_exception(predicate=_wait),
         retry=retry_if_exception(predicate=_is_retryable),
-        before_sleep=lambda state: _before_sleep(
+        before_sleep=lambda state: _before_sleep(  # noqa: KW003
             retry_state=state,
             files=files,
         ),
