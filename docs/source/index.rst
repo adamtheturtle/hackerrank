@@ -29,6 +29,20 @@ Generate an API token from the `HackerRank for Work tokens page`_ and pass it to
    interview = client.interviews.create(title="My Interview")
    _ = sys.stdout.write(interview.url)
 
+Updating existing questions
+---------------------------
+
+Use ``questions.update_metadata()`` for partial changes such as a new name or interviewer notes.
+Pass ``expected_status="active"`` and, when known, ``expected_type`` to check the target during the metadata read.
+If you also intend to replace a ZIP, check the question before uploading so an unexpected status or type stops both writes.
+
+When a known question ID returns HTTP 404 from ``questions.get()``, look for that ID in ``questions.iter_all(status="archived")``.
+Restore archived questions in HackerRank before resuming publication.
+For IDs absent from that list, confirm that the ID and credentials belong to the same account.
+
+Pass the account environment ID to ``questions.create()`` when creating a fullstack question.
+After an environment update, retrieve the question again and check ``environment_id`` before assuming the project uses the new environment.
+
 Project directory uploads
 -------------------------
 
