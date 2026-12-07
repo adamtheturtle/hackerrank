@@ -46,7 +46,7 @@ class ProjectConfiguration(
 
     @field_validator("version")
     @classmethod
-    def _require_version_one(cls, version: float) -> float:
+    def _require_version_one(cls, version: float, /) -> float:
         """Reject versions outside the supported schema."""
         if version != _CONFIGURATION_VERSION:
             message = "Project configuration requires version 1.0."
