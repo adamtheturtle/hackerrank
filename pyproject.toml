@@ -659,5 +659,5 @@ modules = [
 ]
 
 [tool.strict_kwargs]
-select = [ "KW001", "KW003" ]
+select = [ "ALL" ]
 definition_paths = [ "src" ]
