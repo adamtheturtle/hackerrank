@@ -1,0 +1,45 @@
+src/hackerrank/_retries.py
+    DOC502: Function `delay_seconds` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+--------------------
+src/hackerrank/async_client.py
+    DOC104: Method `AsyncInterviewsNamespace.update`: Arguments are the same in the docstring and the function signature, but are in a different order.
+    DOC105: Method `AsyncInterviewsNamespace.update`: Argument names match, but type hints in these args do not match: interview_id, title, from_, to, notes, resume_url, result_url, candidate, send_email, metadata, interview_template_id, interviewers, replace_interviewers, ai_assistant_available
+    DOC502: Method `AsyncInterviewTemplatesNamespace.iter_all` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+    DOC502: Method `AsyncInterviewTemplatesNamespace.reconcile_questions` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+    DOC502: Method `AsyncEnvironmentsNamespace.get_by_name` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+    DOC502: Method `AsyncQuestionsNamespace.iter_all` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+    DOC502: Method `AsyncQuestionsNamespace.wait_until_readable` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+    DOC104: Method `AsyncQuestionsNamespace.create`: Arguments are the same in the docstring and the function signature, but are in a different order.
+    DOC105: Method `AsyncQuestionsNamespace.create`: Argument names match, but type hints in these args do not match: name, type, problem_statement, recommended_duration, internal_notes, languages, tags, options, answer, score, environment_id, role_type, scoring_command, scoring_files, readonly_paths, default_files, configuration, testcases, custom_system_prompt
+    DOC502: Method `AsyncQuestionsNamespace.update_internal_notes` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+    DOC502: Method `AsyncQuestionsNamespace.update_metadata` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+    DOC502: Method `AsyncQuestionsNamespace.upload_project_directory` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+    DOC104: Method `AsyncTestsNamespace.create`: Arguments are the same in the docstring and the function signature, but are in a different order.
+    DOC105: Method `AsyncTestsNamespace.create`: Argument names match, but type hints in these args do not match: name, duration, role_ids, experience, starttime, endtime, instructions, locked, draft, languages, candidate_details, custom_acknowledge_text, cutoff_score, master_password, hide_compile_test, tags, questions, mcq_incorrect_score, mcq_correct_score, shuffle_questions, test_admins, hide_template, enable_acknowledgement, enable_proctoring, enable_advanced_proctoring, enable_secure_assessment_mode, enable_ml_plagiarism_analysis, enable_photo_identification, ide_config
+    DOC104: Method `AsyncUsersNamespace.create`: Arguments are the same in the docstring and the function signature, but are in a different order.
+    DOC105: Method `AsyncUsersNamespace.create`: Argument names match, but type hints in these args do not match: email, firstname, role, teams, lastname, country, send_email, phone, questions_permission, tests_permission, interviews_permission, candidates_permission, shared_questions_permission, shared_tests_permission, shared_interviews_permission, shared_candidates_permission, company_admin, team_admin
+    DOC502: Method `AsyncTeamsNamespace.iter_all` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+    DOC501: Method `AsyncAPINamespace.call` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Method `AsyncAPINamespace.call` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
+--------------------
+src/hackerrank/client.py
+    DOC104: Method `InterviewsNamespace.update`: Arguments are the same in the docstring and the function signature, but are in a different order.
+    DOC105: Method `InterviewsNamespace.update`: Argument names match, but type hints in these args do not match: interview_id, title, from_, to, notes, resume_url, result_url, candidate, send_email, metadata, interview_template_id, interviewers, replace_interviewers, ai_assistant_available
+    DOC502: Method `InterviewTemplatesNamespace.iter_all` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+    DOC502: Method `InterviewTemplatesNamespace.reconcile_questions` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+    DOC502: Method `EnvironmentsNamespace.get_by_name` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+    DOC502: Method `QuestionsNamespace.iter_all` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+    DOC104: Method `QuestionsNamespace.create`: Arguments are the same in the docstring and the function signature, but are in a different order.
+    DOC105: Method `QuestionsNamespace.create`: Argument names match, but type hints in these args do not match: name, type, problem_statement, recommended_duration, internal_notes, languages, tags, options, answer, score, environment_id, role_type, scoring_command, scoring_files, readonly_paths, default_files, configuration, testcases, custom_system_prompt
+    DOC502: Method `QuestionsNamespace.wait_until_readable` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+    DOC502: Method `QuestionsNamespace.update_internal_notes` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+    DOC502: Method `QuestionsNamespace.update_metadata` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+    DOC502: Method `QuestionsNamespace.upload_project_directory` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+    DOC104: Method `TestsNamespace.create`: Arguments are the same in the docstring and the function signature, but are in a different order.
+    DOC105: Method `TestsNamespace.create`: Argument names match, but type hints in these args do not match: name, duration, role_ids, experience, starttime, endtime, instructions, locked, draft, languages, candidate_details, custom_acknowledge_text, cutoff_score, master_password, hide_compile_test, tags, questions, mcq_incorrect_score, mcq_correct_score, shuffle_questions, test_admins, hide_template, enable_acknowledgement, enable_proctoring, enable_advanced_proctoring, enable_secure_assessment_mode, enable_ml_plagiarism_analysis, enable_photo_identification, ide_config
+    DOC104: Method `UsersNamespace.create`: Arguments are the same in the docstring and the function signature, but are in a different order.
+    DOC105: Method `UsersNamespace.create`: Argument names match, but type hints in these args do not match: email, firstname, role, teams, lastname, country, send_email, phone, questions_permission, tests_permission, interviews_permission, candidates_permission, shared_questions_permission, shared_tests_permission, shared_interviews_permission, shared_candidates_permission, company_admin, team_admin
+    DOC502: Method `TeamsNamespace.iter_all` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+    DOC501: Method `APINamespace.call` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Method `APINamespace.call` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
+--------------------
