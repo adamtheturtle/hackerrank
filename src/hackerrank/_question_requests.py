@@ -31,7 +31,7 @@ _VERIFICATION_ERRORS = (
 )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class _UploadMetadata:
     """The archive location returned by a question read."""
 
@@ -53,7 +53,7 @@ def _archive_bytes(*, archive: bytes | BinaryIO) -> bytes | None:
         _ = archive.seek(position, 0)  # noqa: KW001 - Positional-only API.
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True, kw_only=True)
 class _ProjectUpload:
     """The uploaded archive and the endpoint used to verify it."""
 

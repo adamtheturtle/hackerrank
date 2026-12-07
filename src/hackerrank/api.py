@@ -98,7 +98,7 @@ def _is_query_sequence(value: JSONValue, /) -> TypeGuard[Sequence[JSONValue]]:
     return TypeHint(hint=Sequence[JSONValue]).is_bearable(obj=value)
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True, kw_only=True)
 class PreparedOperation:
     """A resolved operation and the path and query used on the wire."""
 

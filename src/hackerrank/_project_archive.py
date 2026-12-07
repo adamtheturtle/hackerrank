@@ -9,7 +9,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 from beartype import beartype
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True, kw_only=True)
 class _ArchiveEntry:
     """A file and its location inside the archive."""
 
