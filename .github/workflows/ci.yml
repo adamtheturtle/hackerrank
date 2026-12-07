@@ -27,8 +27,9 @@ jobs:
           cache-dependency-glob: '**/pyproject.toml'
 
       - name: Check contracts
-        run: uv run --group=dev --group=crosshair crosshair check --analysis_kind=PEP316
-          hackerrank._retries.delay_seconds
+        run: >-
+          uv run --group=dev --group=crosshair
+          crosshair check --analysis_kind=PEP316 src/hackerrank/
 
   build:
     strategy:
