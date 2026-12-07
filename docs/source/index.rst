@@ -37,8 +37,8 @@ Pass ``expected_status="active"`` and, when known, ``expected_type`` to check th
 If you also intend to replace a ZIP, check the question before uploading so an unexpected status or type stops both writes.
 
 When a known question ID returns HTTP 404 from ``questions.get()``, look for that ID in ``questions.iter_all(status="archived")``.
-If it appears there, restore it in HackerRank before resuming publication.
-If it does not appear, confirm that the ID and credentials belong to the same account.
+Restore archived questions in HackerRank before resuming publication.
+For IDs absent from that list, confirm that the ID and credentials belong to the same account.
 
 Pass the account environment ID to ``questions.create()`` when creating a fullstack question.
 After an environment update, retrieve the question again and check ``environment_id`` before assuming the project switched runtimes.
