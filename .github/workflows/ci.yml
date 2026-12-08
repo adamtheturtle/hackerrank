@@ -31,6 +31,25 @@ jobs:
           uv run --group=dev --group=crosshair
           crosshair check --analysis_kind=PEP316 src/hackerrank/
 
+  mutation-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+          cache-dependency-glob: '**/pyproject.toml'
+
+      - name: Report retry-policy mutations
+        run: >-
+          uv run --group=dev --group=mutation --python=3.14
+          pytest -q -o log_cli=false --gremlins
+          --gremlin-targets=src/hackerrank/_retries.py tests/retries
+
   build:
     strategy:
       matrix:

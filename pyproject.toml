@@ -111,6 +111,7 @@ dev = [
 ]
 crosshair = [ "crosshair-tool==0.0.116" ]
 format-dedent = [ "format-dedent==0.2.0" ]
+mutation = [ "pytest-gremlins==1.15.1" ]
 release = [ "check-wheel-contents==0.6.3", "towncrier==26.9.0" ]
 
 [tool.setuptools]
