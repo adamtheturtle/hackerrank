@@ -36,12 +36,31 @@ Use ``questions.update_metadata()`` for partial changes such as a new name or in
 Pass ``expected_status="active"`` and, when known, ``expected_type`` to check the target during the metadata read.
 If you also intend to replace a ZIP, check the question before uploading so an unexpected status or type stops both writes.
 
+Finding an archived question
+----------------------------
+
 When a known question ID returns HTTP 404 from ``questions.get()``, look for that ID in ``questions.iter_all(status="archived")``.
+An archived question can appear in the listing even when lookup by ID returns HTTP 404.
 Restore archived questions in HackerRank before resuming publication.
 For IDs absent from that list, confirm that the ID and credentials belong to the same account.
 
-Pass the account environment ID to ``questions.create()`` when creating a fullstack question.
-After an environment update, retrieve the question again and check ``environment_id`` before assuming the project uses the new environment.
+To check the archive behavior in a sandbox, retrieve a disposable question by ID before archiving it.
+Follow the `HackerRank archive instructions`_ in the same account, then retry ``questions.get()`` and check for the same ID in the archived listing.
+Record the lookup result and whether the listing contains the ID.
+
+Selecting a fullstack environment
+---------------------------------
+
+Use ``environments.get_by_name()`` to resolve the environment in your account, then pass its ID as ``environment_id`` to ``questions.create()``.
+HackerRank can accept ``questions.update()`` while retaining the original environment.
+After the update, retrieve the question with ``questions.get()`` and compare its ``environment_id`` with the requested ID.
+If the original environment is still set, create a replacement question with the intended environment.
+
+To check this behavior in a sandbox, create a disposable fullstack question with an initial environment and the project configuration.
+Read back its ``environment_id``, request a different environment with ``questions.update()``, then read the same question again.
+Record the original, requested, and final IDs.
+
+.. _HackerRank archive instructions: https://support.hackerrank.com/articles/2040951869-archive-a-question
 
 Project directory uploads
 -------------------------
