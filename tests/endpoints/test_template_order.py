@@ -5,7 +5,6 @@ boundary.
 from contextlib import nullcontext
 from dataclasses import dataclass
 from http import HTTPStatus
-from unittest.mock import patch
 
 import httpx
 import pytest
@@ -134,11 +133,11 @@ async def test_reconcile_question_order(
             json={"id": "12345", "name": "Sample template"},
         )
 
-    def record_pause(seconds: int, /) -> None:
+    def record_pause(seconds: float, /) -> None:
         """Record the interval between successful adds."""
-        calls.append(f"pause {seconds}")
+        calls.append(f"pause {seconds:g}")
 
-    async def record_async_pause(*, delay: int) -> None:
+    async def record_async_pause(delay: float, /) -> None:
         """Record the async interval without waiting."""
         record_pause(delay)
 
@@ -155,21 +154,18 @@ async def test_reconcile_question_order(
         )
         with context:
             if use_async:
-                with patch(
-                    target="hackerrank.async_client.sleep",
-                    new=record_async_pause,
-                ):
-                    async with AsyncHackerRank(api_key="test-key") as client:
-                        templates = client.interview_templates
-                        template = await templates.reconcile_question_order(
-                            template_id=12345,
-                            question_ids=rebuild.desired,
-                        )
+                async with AsyncHackerRank(
+                    api_key="test-key", pause=record_async_pause
+                ) as client:
+                    templates = client.interview_templates
+                    template = await templates.reconcile_question_order(
+                        template_id=12345,
+                        question_ids=rebuild.desired,
+                    )
             else:
-                with (
-                    patch(target="hackerrank.client.sleep", new=record_pause),
-                    HackerRank(api_key="test-key") as sync_client,
-                ):
+                with HackerRank(
+                    api_key="test-key", pause=record_pause
+                ) as sync_client:
                     sync_templates = sync_client.interview_templates
                     template = sync_templates.reconcile_question_order(
                         template_id=12345,

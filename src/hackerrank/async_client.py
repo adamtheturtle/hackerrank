@@ -3,7 +3,13 @@
 import asyncio
 import builtins
 from asyncio import sleep
-from collections.abc import AsyncIterator, Mapping, Sequence
+from collections.abc import (
+    AsyncIterator,
+    Awaitable,
+    Callable,
+    Mapping,
+    Sequence,
+)
 from http import HTTPStatus
 from pathlib import Path
 from types import TracebackType
@@ -319,6 +325,7 @@ class _AsyncNamespace:
         base_url: str,
         headers: dict[str, str],
         retries: int,
+        pause: Callable[[float], Awaitable[None]] = sleep,  # noqa: NOD001 - inherited by public namespaces
     ) -> None:
         """Create a new async namespace.
 
@@ -328,11 +335,13 @@ class _AsyncNamespace:
             headers: Headers to send with every request.
             retries: The number of times to retry a request
                 which is safe to repeat.
+            pause: The callable used to wait between attempts.
         """
         self.transport = transport
         self.base_url = base_url
         self.headers = headers
         self.retries = retries
+        self._pause = pause
 
     async def _request(
         self,
@@ -378,6 +387,7 @@ class _AsyncNamespace:
                 files=files,
             ),
             retries=self.retries,
+            pause=self._pause,
             repeatable=repeatable,
             files=files,
         )
@@ -853,6 +863,7 @@ class AsyncInterviewTemplatesNamespace(_AsyncNamespace):
         base_url: str,
         headers: dict[str, str],
         retries: int,
+        pause: Callable[[float], Awaitable[None]] = sleep,
     ) -> None:
         """Create the namespace.
 
@@ -862,12 +873,14 @@ class AsyncInterviewTemplatesNamespace(_AsyncNamespace):
             headers: Headers to send with every request.
             retries: The number of times to retry a request
                 which is safe to repeat.
+            pause: The callable used to wait between attempts.
         """
         super().__init__(
             transport=transport,
             base_url=base_url,
             headers=headers,
             retries=retries,
+            pause=pause,
         )
         self.explicit_sharing_roles: AsyncExplicitSharingRolesNamespace = (
             AsyncExplicitSharingRolesNamespace(
@@ -875,6 +888,7 @@ class AsyncInterviewTemplatesNamespace(_AsyncNamespace):
                 base_url=base_url,
                 headers=headers,
                 retries=retries,
+                pause=pause,
             )
         )
 
@@ -1230,7 +1244,7 @@ class AsyncInterviewTemplatesNamespace(_AsyncNamespace):
                 raise ValueError(message)
             for index, question_id in enumerate(iterable=expected):
                 if index > 0:
-                    await sleep(delay=QUESTION_ADD_PAUSE_SECONDS)
+                    await self._pause(QUESTION_ADD_PAUSE_SECONDS)
                 _ = await self.add_questions(
                     template_id=template_id, question_ids=[question_id]
                 )
@@ -2352,6 +2366,7 @@ class AsyncTestsNamespace(_AsyncNamespace):
         base_url: str,
         headers: dict[str, str],
         retries: int,
+        pause: Callable[[float], Awaitable[None]] = sleep,
     ) -> None:
         """Create the namespace.
 
@@ -2361,12 +2376,14 @@ class AsyncTestsNamespace(_AsyncNamespace):
             headers: Headers to send with every request.
             retries: The number of times to retry a request
                 which is safe to repeat.
+            pause: The callable used to wait between attempts.
         """
         super().__init__(
             transport=transport,
             base_url=base_url,
             headers=headers,
             retries=retries,
+            pause=pause,
         )
         self.candidates: AsyncTestCandidatesNamespace = (
             AsyncTestCandidatesNamespace(
@@ -2374,6 +2391,7 @@ class AsyncTestsNamespace(_AsyncNamespace):
                 base_url=base_url,
                 headers=headers,
                 retries=retries,
+                pause=pause,
             )
         )
 
@@ -3127,6 +3145,7 @@ class AsyncTeamsNamespace(_AsyncNamespace):
         base_url: str,
         headers: dict[str, str],
         retries: int,
+        pause: Callable[[float], Awaitable[None]] = sleep,
     ) -> None:
         """Create the namespace.
 
@@ -3136,12 +3155,14 @@ class AsyncTeamsNamespace(_AsyncNamespace):
             headers: Headers to send with every request.
             retries: The number of times to retry a request
                 which is safe to repeat.
+            pause: The callable used to wait between attempts.
         """
         super().__init__(
             transport=transport,
             base_url=base_url,
             headers=headers,
             retries=retries,
+            pause=pause,
         )
         self.memberships: AsyncTeamMembershipsNamespace = (
             AsyncTeamMembershipsNamespace(
@@ -3149,6 +3170,7 @@ class AsyncTeamsNamespace(_AsyncNamespace):
                 base_url=base_url,
                 headers=headers,
                 retries=retries,
+                pause=pause,
             )
         )
 
@@ -3617,6 +3639,7 @@ class AsyncATSNamespace(_AsyncNamespace):
         base_url: str,
         headers: dict[str, str],
         retries: int,
+        pause: Callable[[float], Awaitable[None]] = sleep,
     ) -> None:
         """Create the ATS namespace.
 
@@ -3626,18 +3649,21 @@ class AsyncATSNamespace(_AsyncNamespace):
             headers: Headers to send with every request.
             retries: The number of times to retry a request
                 which is safe to repeat.
+            pause: The callable used to wait between attempts.
         """
         super().__init__(
             transport=transport,
             base_url=base_url,
             headers=headers,
             retries=retries,
+            pause=pause,
         )
         self.codepair: AsyncATSCodePairNamespace = AsyncATSCodePairNamespace(
             transport=transport,
             base_url=base_url,
             headers=headers,
             retries=retries,
+            pause=pause,
         )
         self.codescreen: AsyncATSCodeScreenNamespace = (
             AsyncATSCodeScreenNamespace(
@@ -3645,6 +3671,7 @@ class AsyncATSNamespace(_AsyncNamespace):
                 base_url=base_url,
                 headers=headers,
                 retries=retries,
+                pause=pause,
             )
         )
 
@@ -3957,6 +3984,7 @@ class AsyncSCIMNamespace(_AsyncNamespace):
         base_url: str,
         headers: dict[str, str],
         retries: int,
+        pause: Callable[[float], Awaitable[None]] = sleep,
     ) -> None:
         """Create the SCIM namespace.
 
@@ -3966,24 +3994,28 @@ class AsyncSCIMNamespace(_AsyncNamespace):
             headers: Headers to send with every request.
             retries: The number of times to retry a request
                 which is safe to repeat.
+            pause: The callable used to wait between attempts.
         """
         super().__init__(
             transport=transport,
             base_url=base_url,
             headers=headers,
             retries=retries,
+            pause=pause,
         )
         self.users: AsyncSCIMUsersNamespace = AsyncSCIMUsersNamespace(
             transport=transport,
             base_url=base_url,
             headers=headers,
             retries=retries,
+            pause=pause,
         )
         self.groups: AsyncSCIMGroupsNamespace = AsyncSCIMGroupsNamespace(
             transport=transport,
             base_url=base_url,
             headers=headers,
             retries=retries,
+            pause=pause,
         )
 
 
@@ -4046,6 +4078,7 @@ class AsyncAPINamespace(_AsyncNamespace):
                 files=None,
             ),
             retries=self.retries,
+            pause=self._pause,
             repeatable=prepared.operation.method in {"GET", "PUT", "DELETE"},
             files=None,
         )
@@ -4073,6 +4106,7 @@ class AsyncHackerRank:
         scim_base_url: str = _SCIM_BASE_URL,
         transport: AsyncTransport | None = None,
         retries: int = 0,
+        pause: Callable[[float], Awaitable[None]] = sleep,
     ) -> None:
         """Create a new async HackerRank client.
 
@@ -4096,6 +4130,8 @@ class AsyncHackerRank:
                 not created. Each method's own docstring says
                 whether it is safe to retry. Each retry is logged
                 as a warning on the ``hackerrank`` logger.
+            pause: The callable used to wait between attempts and template
+                updates.
         """
         self.base_url: str = base_url.rstrip("/")
         self.scim_base_url: str = scim_base_url.rstrip("/")
@@ -4111,6 +4147,7 @@ class AsyncHackerRank:
             base_url=self.base_url,
             headers=headers,
             retries=retries,
+            pause=pause,
         )
         self.api.scim_base_url = self.scim_base_url
         self.interviews: AsyncInterviewsNamespace = AsyncInterviewsNamespace(
@@ -4118,6 +4155,7 @@ class AsyncHackerRank:
             base_url=self.base_url,
             headers=headers,
             retries=retries,
+            pause=pause,
         )
         self.interview_templates: AsyncInterviewTemplatesNamespace = (
             AsyncInterviewTemplatesNamespace(
@@ -4125,6 +4163,7 @@ class AsyncHackerRank:
                 base_url=self.base_url,
                 headers=headers,
                 retries=retries,
+                pause=pause,
             )
         )
         self.environments: AsyncEnvironmentsNamespace = (
@@ -4133,6 +4172,7 @@ class AsyncHackerRank:
                 base_url=self.base_url,
                 headers=headers,
                 retries=retries,
+                pause=pause,
             )
         )
         self.questions: AsyncQuestionsNamespace = AsyncQuestionsNamespace(
@@ -4140,54 +4180,63 @@ class AsyncHackerRank:
             base_url=self.base_url,
             headers=headers,
             retries=retries,
+            pause=pause,
         )
         self.tests: AsyncTestsNamespace = AsyncTestsNamespace(
             transport=resolved_transport,
             base_url=self.base_url,
             headers=headers,
             retries=retries,
+            pause=pause,
         )
         self.templates: AsyncTemplatesNamespace = AsyncTemplatesNamespace(
             transport=resolved_transport,
             base_url=self.base_url,
             headers=headers,
             retries=retries,
+            pause=pause,
         )
         self.candidates: AsyncCandidatesNamespace = AsyncCandidatesNamespace(
             transport=resolved_transport,
             base_url=self.base_url,
             headers=headers,
             retries=retries,
+            pause=pause,
         )
         self.users: AsyncUsersNamespace = AsyncUsersNamespace(
             transport=resolved_transport,
             base_url=self.base_url,
             headers=headers,
             retries=retries,
+            pause=pause,
         )
         self.teams: AsyncTeamsNamespace = AsyncTeamsNamespace(
             transport=resolved_transport,
             base_url=self.base_url,
             headers=headers,
             retries=retries,
+            pause=pause,
         )
         self.audit_logs: AsyncAuditLogsNamespace = AsyncAuditLogsNamespace(
             transport=resolved_transport,
             base_url=self.base_url,
             headers=headers,
             retries=retries,
+            pause=pause,
         )
         self.ats: AsyncATSNamespace = AsyncATSNamespace(
             transport=resolved_transport,
             base_url=self.base_url,
             headers=headers,
             retries=retries,
+            pause=pause,
         )
         self.scim: AsyncSCIMNamespace = AsyncSCIMNamespace(
             transport=resolved_transport,
             base_url=self.scim_base_url,
             headers=headers,
             retries=retries,
+            pause=pause,
         )
         self._owned_transport = (
             resolved_transport

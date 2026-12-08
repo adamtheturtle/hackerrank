@@ -10,6 +10,7 @@ from hackerrank.exceptions import (
     HackerRankError,
     RateLimitError,
 )
+from tests.retries.conftest import SleepRecorder
 from tests.retries.responses import PAGE_BODY, error, ok, response
 from tests.retries.transports import ScriptedTransport
 
@@ -21,7 +22,7 @@ def test_backoff_float_limit() -> None:
         _ = delay_seconds(attempt=1025, headers=None)
 
 
-def test_backoff_is_exponential(*, sleeps: list[float]) -> None:
+def test_backoff_is_exponential(*, sleeps: SleepRecorder) -> None:
     """Each delay is twice the one before it.
 
     Args:
@@ -30,13 +31,15 @@ def test_backoff_is_exponential(*, sleeps: list[float]) -> None:
     transport = ScriptedTransport(
         script=[error(status_code=HTTPStatus.INTERNAL_SERVER_ERROR)],
     )
-    client = HackerRank(api_key="key", transport=transport, retries=4)
+    client = HackerRank(
+        pause=sleeps.sync, api_key="key", transport=transport, retries=4
+    )
     with pytest.raises(expected_exception=HackerRankError):
         _ = client.tests.list()
-    assert sleeps == [0.5, 1.0, 2.0, 4.0]
+    assert sleeps.delays == [0.5, 1.0, 2.0, 4.0]
 
 
-def test_retry_after_is_honoured(*, sleeps: list[float]) -> None:
+def test_retry_after_is_honoured(*, sleeps: SleepRecorder) -> None:
     """A ``Retry-After`` header replaces the backoff.
 
     Args:
@@ -52,14 +55,16 @@ def test_retry_after_is_honoured(*, sleeps: list[float]) -> None:
             ok(content=PAGE_BODY),
         ],
     )
-    client = HackerRank(api_key="key", transport=transport, retries=1)
+    client = HackerRank(
+        pause=sleeps.sync, api_key="key", transport=transport, retries=1
+    )
     assert client.tests.list().total == 0
-    assert sleeps == [7.0]
+    assert sleeps.delays == [7.0]
 
 
 def test_http_date_retry_after_falls_back_to_backoff(
     *,
-    sleeps: list[float],
+    sleeps: SleepRecorder,
 ) -> None:
     """An unparsable ``Retry-After`` is ignored, not misread.
 
@@ -75,15 +80,17 @@ def test_http_date_retry_after_falls_back_to_backoff(
             ),
         ],
     )
-    client = HackerRank(api_key="key", transport=transport, retries=1)
+    client = HackerRank(
+        pause=sleeps.sync, api_key="key", transport=transport, retries=1
+    )
     with pytest.raises(expected_exception=RateLimitError):
         _ = client.tests.list()
-    assert sleeps == [0.5]
+    assert sleeps.delays == [0.5]
 
 
 def test_negative_retry_after_does_not_go_backwards(
     *,
-    sleeps: list[float],
+    sleeps: SleepRecorder,
 ) -> None:
     """A negative ``Retry-After`` waits no time at all.
 
@@ -99,7 +106,9 @@ def test_negative_retry_after_does_not_go_backwards(
             ),
         ],
     )
-    client = HackerRank(api_key="key", transport=transport, retries=1)
+    client = HackerRank(
+        pause=sleeps.sync, api_key="key", transport=transport, retries=1
+    )
     with pytest.raises(expected_exception=RateLimitError):
         _ = client.tests.list()
-    assert sleeps == [0.0]
+    assert sleeps.delays == [0.0]

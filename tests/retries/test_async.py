@@ -15,6 +15,7 @@ from hackerrank.exceptions import (
 )
 from hackerrank.transports import TransportResponse
 from hackerrank.types import JSONValue
+from tests.retries.conftest import SleepRecorder
 from tests.retries.responses import PAGE_BODY, ZIP_BODY, error, ok
 from tests.retries.transports import ScriptedCalls
 
@@ -50,12 +51,16 @@ class _AsyncScriptedTransport(ScriptedCalls):
 
 
 @pytest.mark.asyncio
-async def test_non_transient_status_is_not_repeated() -> None:
+async def test_non_transient_status_is_not_repeated(
+    *,
+    sleeps: SleepRecorder,
+) -> None:
     """An async request error which cannot improve is raised once."""
     transport = _AsyncScriptedTransport(
         script=[error(status_code=HTTPStatus.BAD_REQUEST)],
     )
     client = AsyncHackerRank(
+        pause=sleeps.async_,
         api_key="key",
         transport=transport,
         retries=3,
@@ -68,7 +73,7 @@ async def test_non_transient_status_is_not_repeated() -> None:
 @pytest.mark.asyncio
 async def test_repeatable_request_is_retried(
     *,
-    sleeps: list[float],
+    sleeps: SleepRecorder,
 ) -> None:
     """A repeatable async request is retried until it succeeds.
 
@@ -82,6 +87,7 @@ async def test_repeatable_request_is_retried(
         ],
     )
     client = AsyncHackerRank(
+        pause=sleeps.async_,
         api_key="key",
         transport=transport,
         retries=1,
@@ -89,11 +95,11 @@ async def test_repeatable_request_is_retried(
     result = await client.tests.list()
     assert result.total == 0
     assert transport.methods == ["GET", "GET"]
-    assert sleeps == [0.5]
+    assert sleeps.delays == [0.5]
 
 
 @pytest.mark.asyncio
-async def test_transport_error_is_retried(*, sleeps: list[float]) -> None:
+async def test_transport_error_is_retried(*, sleeps: SleepRecorder) -> None:
     """An async transport error on a repeatable request is retried.
 
     Args:
@@ -106,6 +112,7 @@ async def test_transport_error_is_retried(*, sleeps: list[float]) -> None:
         ],
     )
     client = AsyncHackerRank(
+        pause=sleeps.async_,
         api_key="key",
         transport=transport,
         retries=1,
@@ -113,13 +120,13 @@ async def test_transport_error_is_retried(*, sleeps: list[float]) -> None:
     result = await client.tests.list()
     assert result.total == 0
     assert transport.methods == ["GET", "GET"]
-    assert sleeps == [0.5]
+    assert sleeps.delays == [0.5]
 
 
 @pytest.mark.asyncio
 async def test_httpx2_transport_error_is_retried(
     *,
-    sleeps: list[float],
+    sleeps: SleepRecorder,
 ) -> None:
     """A native async HTTPX2 transport error is retried.
 
@@ -133,6 +140,7 @@ async def test_httpx2_transport_error_is_retried(
         ],
     )
     client = AsyncHackerRank(
+        pause=sleeps.async_,
         api_key="key",
         transport=transport,
         retries=1,
@@ -140,28 +148,31 @@ async def test_httpx2_transport_error_is_retried(
     result = await client.tests.list()
     assert result.total == 0
     assert transport.methods == ["GET", "GET"]
-    assert sleeps == [0.5]
+    assert sleeps.delays == [0.5]
 
 
 @pytest.mark.asyncio
-async def test_default_makes_one_attempt() -> None:
+async def test_default_makes_one_attempt(*, sleeps: SleepRecorder) -> None:
     """By default a failing async request is not retried."""
     transport = _AsyncScriptedTransport(
         script=[error(status_code=HTTPStatus.SERVICE_UNAVAILABLE)],
     )
-    client = AsyncHackerRank(api_key="key", transport=transport)
+    client = AsyncHackerRank(
+        pause=sleeps.async_, api_key="key", transport=transport
+    )
     with pytest.raises(expected_exception=HackerRankError):
         await client.tests.list()
     assert transport.methods == ["GET"]
 
 
 @pytest.mark.asyncio
-async def test_create_is_not_repeated() -> None:
+async def test_create_is_not_repeated(*, sleeps: SleepRecorder) -> None:
     """An async create is sent once, however many retries."""
     transport = _AsyncScriptedTransport(
         script=[httpx.ReadTimeout(message="The read operation timed out")],
     )
     client = AsyncHackerRank(
+        pause=sleeps.async_,
         api_key="key",
         transport=transport,
         retries=5,
@@ -179,11 +190,13 @@ async def test_create_is_not_repeated() -> None:
 @pytest.mark.asyncio
 async def test_file_object_is_rewound_between_attempts(
     *,
+    sleeps: SleepRecorder,
     tmp_path: Path,
 ) -> None:
     """The async upload sends the zip in full on every attempt.
 
     Args:
+        sleeps: The recorder used for retry delays.
         tmp_path: A temporary directory to hold the zip.
     """
     transport = _AsyncScriptedTransport(
@@ -193,6 +206,7 @@ async def test_file_object_is_rewound_between_attempts(
         ],
     )
     client = AsyncHackerRank(
+        pause=sleeps.async_,
         api_key="key",
         transport=transport,
         retries=1,

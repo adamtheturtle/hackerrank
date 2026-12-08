@@ -1,9 +1,7 @@
 """Helpers for retrying requests which are safe to repeat."""
 
-import asyncio
 import logging
 import math
-import time
 from collections.abc import Awaitable, Callable, Iterator, Mapping, Sequence
 from http import HTTPStatus
 from typing import Protocol
@@ -325,6 +323,7 @@ def request_with_retries(
     retries: int,
     repeatable: bool,
     files: MultipartFiles,
+    pause: Callable[[float], None],
 ) -> TransportResponse:
     """Run a synchronous request under the shared retry policy.
 
@@ -333,6 +332,7 @@ def request_with_retries(
         retries: The number of retries requested by the caller.
         repeatable: Whether repeating the API operation is safe.
         files: Multipart files which may need to be sent again.
+        pause: The delay operation used between attempts.
 
     Returns:
         The successful response.
@@ -349,7 +349,7 @@ def request_with_retries(
         return _wait_seconds(attempt=attempt, exception=exception)
 
     @retry(
-        sleep=time.sleep,
+        sleep=pause,
         stop=stop_after_attempt(max_attempt_number=attempts),
         wait=wait_exception(predicate=_wait),
         retry=retry_if_exception(predicate=_is_retryable),
@@ -378,6 +378,7 @@ async def async_request_with_retries(
     retries: int,
     repeatable: bool,
     files: MultipartFiles,
+    pause: Callable[[float], Awaitable[None]],
 ) -> TransportResponse:
     """Run an asynchronous request under the shared retry policy.
 
@@ -386,6 +387,7 @@ async def async_request_with_retries(
         retries: The number of retries requested by the caller.
         repeatable: Whether repeating the API operation is safe.
         files: Multipart files which may need to be sent again.
+        pause: The delay operation used between attempts.
 
     Returns:
         The successful response.
@@ -402,7 +404,7 @@ async def async_request_with_retries(
         return _wait_seconds(attempt=attempt, exception=exception)
 
     @retry(
-        sleep=asyncio.sleep,
+        sleep=pause,
         stop=stop_after_attempt(max_attempt_number=attempts),
         wait=wait_exception(predicate=_wait),
         retry=retry_if_exception(predicate=_is_retryable),
