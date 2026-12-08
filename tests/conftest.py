@@ -98,7 +98,8 @@ def fixture_hackerrank_client(
 
 @async_fixture(name="async_hackerrank_client")
 async def fixture_async_hackerrank_client(
-    mock_hackerrank_api: respx.MockRouter, /
+    *,
+    mock_hackerrank_api: respx.MockRouter,
 ) -> AsyncGenerator[AsyncHackerRank]:
     """Provide an async ``AsyncHackerRank`` client.
 
@@ -239,7 +240,8 @@ def fixture_sync_client(
 
 @async_fixture(name="async_client")
 async def fixture_async_client(
-    stub_router: respx.MockRouter, /
+    *,
+    stub_router: respx.MockRouter,
 ) -> AsyncGenerator[AsyncHackerRank]:
     """Provide an async client wired to the stub router.
 
