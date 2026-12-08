@@ -15,7 +15,7 @@ from hackerrank.types import JSONValue, Question, QuestionType
     argnames="question_type",
     argvalues=[*(kind.value for kind in QuestionType), "future_type"],
 )
-def test_response_types_remain_strings(question_type: str) -> None:
+def test_response_types_remain_strings(*, question_type: str) -> None:
     """Known and future values retain their exact response text."""
     question = Question.from_dict(
         data={"id": "1", "name": "Example", "type": question_type}

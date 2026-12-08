@@ -7,7 +7,7 @@ import pytest
 
 
 @pytest.fixture(name="sleeps", autouse=True)
-def fixture_sleeps(monkeypatch: pytest.MonkeyPatch) -> list[float]:
+def fixture_sleeps(*, monkeypatch: pytest.MonkeyPatch) -> list[float]:
     """Record, rather than perform, the delays between attempts.
 
     This is autouse so that no test ever really waits.
@@ -21,7 +21,7 @@ def fixture_sleeps(monkeypatch: pytest.MonkeyPatch) -> list[float]:
     recorded: list[float] = []
     monkeypatch.setattr(target=time, name="sleep", value=recorded.append)
 
-    async def _record(delay: float) -> None:
+    async def _record(delay: float, /) -> None:
         """Record an awaited delay without waiting.
 
         Args:

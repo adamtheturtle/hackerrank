@@ -92,7 +92,7 @@ def test_interview_create_accepts_object_interviewers() -> None:
     """Interview create sends and parses object-form interviewers."""
     requests: list[httpx.Request] = []
 
-    def interview_response(request: httpx.Request) -> httpx.Response:
+    def interview_response(request: httpx.Request, /) -> httpx.Response:
         """Record the request and return a live-shaped interview."""
         requests.append(request)
         return httpx.Response(status_code=201, json=_INTERVIEW_PAYLOAD)
@@ -155,7 +155,7 @@ def test_test_create_accepts_object_candidate_details() -> None:
     """Test create sends object-form candidate_details."""
     requests: list[httpx.Request] = []
 
-    def test_response(request: httpx.Request) -> httpx.Response:
+    def test_response(request: httpx.Request, /) -> httpx.Response:
         """Record the request and return a live-shaped test."""
         requests.append(request)
         return httpx.Response(status_code=201, json=_TEST_PAYLOAD)

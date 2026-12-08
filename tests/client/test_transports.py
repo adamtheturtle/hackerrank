@@ -45,6 +45,7 @@ def test_close() -> None:
     ],
 )
 def test_timeout(
+    *,
     timeout: object,
     expected: httpx.Timeout,
 ) -> None:
@@ -91,7 +92,7 @@ def test_httpx2_transport_is_transport() -> None:
         assert isinstance(transport, Transport)
 
 
-def test_timeout_and_response(httpx2_mock: respx.Router) -> None:
+def test_timeout_and_response(*, httpx2_mock: respx.Router) -> None:
     """A native HTTPX2 request produces a transport response."""
     timeout = httpx2.Timeout(timeout=12.5)
     url = "https://api.example/x/api/v3/tests"
@@ -119,7 +120,7 @@ def test_timeout_and_response(httpx2_mock: respx.Router) -> None:
     )
 
 
-def test_hackerrank_uses_httpx2(httpx2_mock: respx.Router) -> None:
+def test_hackerrank_uses_httpx2(*, httpx2_mock: respx.Router) -> None:
     """HackerRank parses a successful response sent through HTTPX2."""
     _ = httpx2_mock.get(
         url="https://www.hackerrank.com/x/api/v3/tests"

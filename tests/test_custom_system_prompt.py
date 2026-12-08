@@ -39,7 +39,7 @@ def _assert_prompt(*, route: respx.Route, prompt: str | None) -> None:
     argnames="question_type",
     argvalues=[QuestionType.FULLSTACK, "fullstack", "future_project"],
 )
-def test_sync_prompt(prompt: str | None, question_type: str) -> None:
+def test_sync_prompt(*, prompt: str | None, question_type: str) -> None:
     """Sync create and update serialize prompts without trimming or
     nesting.
     """
@@ -85,7 +85,7 @@ def test_sync_prompt(prompt: str | None, question_type: str) -> None:
     argnames="question_type",
     argvalues=[QuestionType.FULLSTACK, "fullstack", "future_project"],
 )
-async def test_async_prompt(prompt: str | None, question_type: str) -> None:
+async def test_async_prompt(*, prompt: str | None, question_type: str) -> None:
     """Async create and update have the same prompt semantics."""
     with respx.mock(assert_all_called=True) as router:
         create = router.post(url=_BASE + "/").respond(
@@ -130,7 +130,7 @@ async def test_async_prompt(prompt: str | None, question_type: str) -> None:
     ],
 )
 def test_sync_rejects_invalid_prompt(
-    question_type: str, prompt: str, message: str
+    *, question_type: str, prompt: str, message: str
 ) -> None:
     """Overlong prompts fail before any sync request."""
     with (
@@ -174,7 +174,7 @@ def test_sync_rejects_invalid_prompt(
     ],
 )
 async def test_async_rejects_invalid_prompt(
-    question_type: str, prompt: str, message: str
+    *, question_type: str, prompt: str, message: str
 ) -> None:
     """Overlong prompts fail before any async request."""
     with respx.mock(assert_all_mocked=True) as router:
@@ -207,7 +207,7 @@ async def test_async_rejects_invalid_prompt(
 @pytest.mark.parametrize(
     argnames="prompt", argvalues=[None, "", "  Give hints.\n"]
 )
-def test_question_response(prompt: str | None) -> None:
+def test_question_response(*, prompt: str | None) -> None:
     """Returned prompts expose exact text; absent prompts remain
     optional.
     """
