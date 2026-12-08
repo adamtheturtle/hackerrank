@@ -14,6 +14,23 @@ from tests.retries.responses import PAGE_BODY, error, ok, response
 from tests.retries.transports import ScriptedTransport
 
 
+@pytest.mark.parametrize(
+    argnames="retry_after",
+    argvalues=["nan", "inf", "-inf"],
+)
+def test_non_finite_retry_after_falls_back_to_backoff(
+    *, retry_after: str
+) -> None:
+    """Use exponential backoff when Retry-After gives no finite delay.
+
+    Args:
+        retry_after: A header value that supplies no finite delay.
+    """
+    assert (
+        delay_seconds(attempt=1, headers={"Retry-After": retry_after}) == 0.5
+    )
+
+
 def test_backoff_float_limit() -> None:
     """Large attempts preserve the documented overflow behavior."""
     assert delay_seconds(attempt=1024, headers=None) == 2.0**1022
@@ -57,24 +74,20 @@ def test_retry_after_is_honoured(*, sleeps: list[float]) -> None:
     assert sleeps == [7.0]
 
 
-@pytest.mark.parametrize(
-    argnames="retry_after",
-    argvalues=["Wed, 21 Oct 2015 07:28:00 GMT", "nan", "inf", "-inf"],
-)
-def test_invalid_retry_after_falls_back_to_backoff(
-    *, sleeps: list[float], retry_after: str
+def test_http_date_retry_after_falls_back_to_backoff(
+    *,
+    sleeps: list[float],
 ) -> None:
-    """Wait for the usual backoff when Retry-After gives no finite delay.
+    """An unparsable ``Retry-After`` is ignored, not misread.
 
     Args:
         sleeps: The recorded delays between attempts.
-        retry_after: A header value that supplies no finite delay.
     """
     transport = ScriptedTransport(
         script=[
             response(
                 status_code=HTTPStatus.TOO_MANY_REQUESTS,
-                headers={"retry-after": retry_after},
+                headers={"retry-after": "Wed, 21 Oct 2015 07:28:00 GMT"},
                 content=b"{}",
             ),
         ],
