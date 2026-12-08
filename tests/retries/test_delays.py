@@ -22,7 +22,7 @@ def test_backoff_float_limit() -> None:
         _ = delay_seconds(attempt=1025, headers=None)
 
 
-def test_backoff_is_exponential(sleeps: SleepRecorder) -> None:
+def test_backoff_is_exponential(*, sleeps: SleepRecorder) -> None:
     """Each delay is twice the one before it.
 
     Args:
@@ -39,7 +39,7 @@ def test_backoff_is_exponential(sleeps: SleepRecorder) -> None:
     assert sleeps.delays == [0.5, 1.0, 2.0, 4.0]
 
 
-def test_retry_after_is_honoured(sleeps: SleepRecorder) -> None:
+def test_retry_after_is_honoured(*, sleeps: SleepRecorder) -> None:
     """A ``Retry-After`` header replaces the backoff.
 
     Args:
@@ -63,6 +63,7 @@ def test_retry_after_is_honoured(sleeps: SleepRecorder) -> None:
 
 
 def test_http_date_retry_after_falls_back_to_backoff(
+    *,
     sleeps: SleepRecorder,
 ) -> None:
     """An unparsable ``Retry-After`` is ignored, not misread.
@@ -88,6 +89,7 @@ def test_http_date_retry_after_falls_back_to_backoff(
 
 
 def test_negative_retry_after_does_not_go_backwards(
+    *,
     sleeps: SleepRecorder,
 ) -> None:
     """A negative ``Retry-After`` waits no time at all.

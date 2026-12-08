@@ -52,6 +52,7 @@ class _AsyncScriptedTransport(ScriptedCalls):
 
 @pytest.mark.asyncio
 async def test_non_transient_status_is_not_repeated(
+    *,
     sleeps: SleepRecorder,
 ) -> None:
     """An async request error which cannot improve is raised once."""
@@ -71,6 +72,7 @@ async def test_non_transient_status_is_not_repeated(
 
 @pytest.mark.asyncio
 async def test_repeatable_request_is_retried(
+    *,
     sleeps: SleepRecorder,
 ) -> None:
     """A repeatable async request is retried until it succeeds.
@@ -97,7 +99,7 @@ async def test_repeatable_request_is_retried(
 
 
 @pytest.mark.asyncio
-async def test_transport_error_is_retried(sleeps: SleepRecorder) -> None:
+async def test_transport_error_is_retried(*, sleeps: SleepRecorder) -> None:
     """An async transport error on a repeatable request is retried.
 
     Args:
@@ -123,6 +125,7 @@ async def test_transport_error_is_retried(sleeps: SleepRecorder) -> None:
 
 @pytest.mark.asyncio
 async def test_httpx2_transport_error_is_retried(
+    *,
     sleeps: SleepRecorder,
 ) -> None:
     """A native async HTTPX2 transport error is retried.
@@ -149,7 +152,7 @@ async def test_httpx2_transport_error_is_retried(
 
 
 @pytest.mark.asyncio
-async def test_default_makes_one_attempt(sleeps: SleepRecorder) -> None:
+async def test_default_makes_one_attempt(*, sleeps: SleepRecorder) -> None:
     """By default a failing async request is not retried."""
     transport = _AsyncScriptedTransport(
         script=[error(status_code=HTTPStatus.SERVICE_UNAVAILABLE)],
@@ -163,7 +166,7 @@ async def test_default_makes_one_attempt(sleeps: SleepRecorder) -> None:
 
 
 @pytest.mark.asyncio
-async def test_create_is_not_repeated(sleeps: SleepRecorder) -> None:
+async def test_create_is_not_repeated(*, sleeps: SleepRecorder) -> None:
     """An async create is sent once, however many retries."""
     transport = _AsyncScriptedTransport(
         script=[httpx.ReadTimeout(message="The read operation timed out")],
@@ -186,6 +189,7 @@ async def test_create_is_not_repeated(sleeps: SleepRecorder) -> None:
 
 @pytest.mark.asyncio
 async def test_file_object_is_rewound_between_attempts(
+    *,
     sleeps: SleepRecorder,
     tmp_path: Path,
 ) -> None:

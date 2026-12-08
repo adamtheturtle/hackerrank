@@ -5,19 +5,27 @@ from dataclasses import dataclass
 import pytest
 
 
-@dataclass
+@dataclass(kw_only=True)
 class SleepRecorder:
     """Record requested delays without waiting."""
 
     delays: list[float]
 
-    def sync(self, delay: float) -> None:
-        """Record a synchronous delay."""
+    def sync(self, delay: float, /) -> None:
+        """Record a synchronous delay.
+
+        Args:
+            delay: The requested delay in seconds.
+        """
         self.delays.append(delay)
 
-    async def async_(self, delay: float) -> None:
-        """Record an asynchronous delay."""
-        self.sync(delay=delay)
+    async def async_(self, delay: float, /) -> None:
+        """Record an asynchronous delay.
+
+        Args:
+            delay: The requested delay in seconds.
+        """
+        self.sync(delay)
 
 
 @pytest.fixture(name="sleeps")

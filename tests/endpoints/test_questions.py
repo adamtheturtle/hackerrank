@@ -9,7 +9,7 @@ from hackerrank.async_client import AsyncHackerRank  # noqa: TC001
 from hackerrank.client import HackerRank  # noqa: TC001
 
 
-def test_sync_questions(sync_client: HackerRank) -> None:
+def test_sync_questions(*, sync_client: HackerRank) -> None:
     """Exercise the ``questions`` namespace."""
     _ = sync_client.questions.list()
     _ = sync_client.questions.list(
@@ -158,7 +158,7 @@ def test_sync_questions(sync_client: HackerRank) -> None:
     )
 
 
-def test_sync_environments(sync_client: HackerRank) -> None:
+def test_sync_environments(*, sync_client: HackerRank) -> None:
     """Exercise the ``environments`` namespace."""
     _ = sync_client.environments.list()
     _ = sync_client.environments.get(environment_id=92)
@@ -166,6 +166,7 @@ def test_sync_environments(sync_client: HackerRank) -> None:
 
 @pytest.mark.asyncio
 async def test_async_questions(
+    *,
     async_client: AsyncHackerRank,
 ) -> None:
     """Exercise the async ``questions`` namespace."""
@@ -318,6 +319,7 @@ async def test_async_questions(
 
 @pytest.mark.asyncio
 async def test_async_environments(
+    *,
     async_client: AsyncHackerRank,
 ) -> None:
     """Exercise the async ``environments`` namespace."""

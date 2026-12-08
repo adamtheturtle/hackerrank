@@ -31,7 +31,7 @@ _VERIFICATION_ERRORS = (
 )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class _UploadMetadata:
     """The archive location returned by a question read."""
 
@@ -53,9 +53,17 @@ def _archive_bytes(*, archive: bytes | BinaryIO) -> bytes | None:
         _ = archive.seek(position, 0)  # noqa: KW001 - Positional-only API.
 
 
+@dataclass(frozen=True, slots=True, kw_only=True)
+class _ProjectUpload:
+    """The uploaded archive and the endpoint used to verify it."""
+
+    question_url: str
+    archive: bytes
+
+
 def project_upload_context(
     *, method: str, url: str, files: MultipartFiles
-) -> tuple[str, bytes] | None:
+) -> _ProjectUpload | None:
     """Identify a project upload whose contents can still be verified."""
     if files is None:
         return None
@@ -65,7 +73,7 @@ def project_upload_context(
     archive = _archive_bytes(archive=files["file"][1])
     if archive is None:
         return None
-    return question_url, archive
+    return _ProjectUpload(question_url=question_url, archive=archive)
 
 
 def _upload_metadata(*, response: TransportResponse) -> _UploadMetadata | None:
@@ -146,10 +154,9 @@ def question_request(
                 method=method, url=url, files=files
             )
             if context is not None:
-                question_url, uploaded = context
                 question = transport(
                     method="GET",
-                    url=question_url,
+                    url=context.question_url,
                     headers=headers,
                     params=None,
                     json=None,
@@ -166,7 +173,9 @@ def question_request(
                         files=None,
                     )
                     verified = _verified_response(
-                        metadata=metadata, uploaded=uploaded, stored=stored
+                        metadata=metadata,
+                        uploaded=context.archive,
+                        stored=stored,
                     )
                     if verified is not None:
                         return verified
@@ -203,10 +212,9 @@ async def async_question_request(
                 method=method, url=url, files=files
             )
             if context is not None:
-                question_url, uploaded = context
                 question = await transport(
                     method="GET",
-                    url=question_url,
+                    url=context.question_url,
                     headers=headers,
                     params=None,
                     json=None,
@@ -223,7 +231,9 @@ async def async_question_request(
                         files=None,
                     )
                     verified = _verified_response(
-                        metadata=metadata, uploaded=uploaded, stored=stored
+                        metadata=metadata,
+                        uploaded=context.archive,
+                        stored=stored,
                     )
                     if verified is not None:
                         return verified

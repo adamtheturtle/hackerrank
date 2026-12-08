@@ -21,14 +21,15 @@ jobs:
           persist-credentials: false
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v10.4.0
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
           cache-dependency-glob: '**/pyproject.toml'
 
       - name: Check contracts
-        run: uv run --group=dev --group=crosshair crosshair check --analysis_kind=PEP316
-          hackerrank._retries.delay_seconds
+        run: >-
+          uv run --group=dev --group=crosshair
+          crosshair check --analysis_kind=PEP316 src/hackerrank/
 
   build:
     strategy:
@@ -44,7 +45,7 @@ jobs:
           persist-credentials: false
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v10.4.0
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
           cache-dependency-glob: '**/pyproject.toml'

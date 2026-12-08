@@ -11,7 +11,7 @@ from tests.retries.responses import PAGE_BODY, ok
 from tests.retries.transports import ScriptedTransport
 
 
-def test_transport_error_is_retried(sleeps: SleepRecorder) -> None:
+def test_transport_error_is_retried(*, sleeps: SleepRecorder) -> None:
     """A transport error on a repeatable request is retried.
 
     Args:
@@ -32,6 +32,7 @@ def test_transport_error_is_retried(sleeps: SleepRecorder) -> None:
 
 
 def test_transport_error_is_raised_when_retries_run_out(
+    *,
     sleeps: SleepRecorder,
 ) -> None:
     """The transport error is raised once the retries run out."""
@@ -47,6 +48,7 @@ def test_transport_error_is_raised_when_retries_run_out(
 
 
 def test_transport_error_on_a_create_is_not_retried(
+    *,
     sleeps: SleepRecorder,
 ) -> None:
     """A create which times out is not sent again.
@@ -71,6 +73,7 @@ def test_transport_error_on_a_create_is_not_retried(
 
 
 def test_httpx2_transport_error_is_retried(
+    *,
     sleeps: SleepRecorder,
 ) -> None:
     """A native HTTPX2 transport error is retried.

@@ -13,7 +13,7 @@ from tests.retries.transports import ScriptedTransport
 
 
 def test_file_object_is_rewound_between_attempts(
-    sleeps: SleepRecorder, tmp_path: Path
+    *, sleeps: SleepRecorder, tmp_path: Path
 ) -> None:
     """The zip is sent in full on every attempt.
 
@@ -40,7 +40,7 @@ def test_file_object_is_rewound_between_attempts(
     assert transport.file_contents == [b"zip-bytes", b"zip-bytes"]
 
 
-def test_bytes_are_sent_again(sleeps: SleepRecorder) -> None:
+def test_bytes_are_sent_again(*, sleeps: SleepRecorder) -> None:
     """A zip given as bytes is repeatable without rewinding."""
     transport = ScriptedTransport(
         script=[
@@ -74,11 +74,10 @@ def test_bytes() -> None:
     )
 
 
-def test_seekable_file_is_rewound(tmp_path: Path) -> None:
+def test_seekable_file_is_rewound(*, tmp_path: Path) -> None:
     """A seekable file is returned to its start.
 
     Args:
-        sleeps: The recorder used for retry delays.
         tmp_path: A temporary directory to hold the file.
     """
     path = tmp_path / "project.zip"
@@ -90,7 +89,7 @@ def test_seekable_file_is_rewound(tmp_path: Path) -> None:
         assert handle.read() == b"data"
 
 
-def test_unseekable_file_is_refused(tmp_path: Path) -> None:
+def test_unseekable_file_is_refused(*, tmp_path: Path) -> None:
     """An unseekable file makes the request unrepeatable."""
 
     class _Unseekable(io.FileIO):

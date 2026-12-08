@@ -13,7 +13,7 @@ from tests.retries.transports import ScriptedTransport
 
 
 def test_retry_is_logged(
-    sleeps: SleepRecorder, caplog: pytest.LogCaptureFixture
+    *, sleeps: SleepRecorder, caplog: pytest.LogCaptureFixture
 ) -> None:
     """Each retry is logged with what went wrong.
 
@@ -38,6 +38,7 @@ def test_retry_is_logged(
 
 
 def test_transport_error_retry_names_the_error(
+    *,
     sleeps: SleepRecorder,
     caplog: pytest.LogCaptureFixture,
 ) -> None:

@@ -30,6 +30,7 @@ if TYPE_CHECKING:
     argvalues=["GET", "POST", "PATCH"],
 )
 def test_unknown_url_returns_empty_payload(
+    *,
     method: str,
     stub_router: respx.MockRouter,
 ) -> None:
@@ -50,6 +51,7 @@ def test_unknown_url_returns_empty_payload(
 
 
 def test_unknown_put_returns_no_content(
+    *,
     stub_router: respx.MockRouter,
 ) -> None:
     """Unknown PUT requests fall through to the 204 default.
