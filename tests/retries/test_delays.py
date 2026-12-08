@@ -26,9 +26,9 @@ def test_non_finite_retry_after_falls_back_to_backoff(
     Args:
         retry_after: A header value that supplies no finite delay.
     """
-    assert (
-        delay_seconds(attempt=1, headers={"Retry-After": retry_after}) == 0.5
-    )
+    expected_backoff = 0.5
+    delay = delay_seconds(attempt=1, headers={"Retry-After": retry_after})
+    assert delay == expected_backoff
 
 
 def test_backoff_float_limit() -> None:
