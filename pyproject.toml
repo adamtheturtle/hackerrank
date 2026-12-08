@@ -694,7 +694,9 @@ forbidden_modules = [
 
 [tool.strict_kwargs]
 select = [ "ALL" ]
-definition_paths = [ "conftest.py", "src", "tests" ]
+# Local stubs mirror third-party signatures.
+extend_exclude = [ "/typings/" ]
+force_exclude = true
 
 [tool.fixit]
 disable = [ "fixit.rules" ]
