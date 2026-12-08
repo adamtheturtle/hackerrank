@@ -96,6 +96,7 @@ def _archive_contents(*, router: respx.MockRouter) -> dict[str, bytes]:
     ids=["sync", "async"],
 )
 async def test_preserves_files(
+    *,
     client_type: type[HackerRank] | type[AsyncHackerRank],
     mock_hackerrank_api: respx.MockRouter,
     tmp_path: Path,
@@ -128,6 +129,7 @@ async def test_preserves_files(
     ids=["sync", "async"],
 )
 async def test_staged_directory(
+    *,
     client_type: type[HackerRank] | type[AsyncHackerRank],
     mock_hackerrank_api: respx.MockRouter,
     tmp_path: Path,
@@ -165,6 +167,7 @@ async def test_staged_directory(
     ids=["sync", "async"],
 )
 async def test_empty_directory(
+    *,
     client_type: type[HackerRank] | type[AsyncHackerRank],
     mock_hackerrank_api: respx.MockRouter,
     tmp_path: Path,
@@ -185,10 +188,10 @@ async def test_empty_directory(
 )
 @pytest.mark.parametrize(argnames="existing_file", argvalues=[True, False])
 async def test_invalid_directory(
+    *,
     client_type: type[HackerRank] | type[AsyncHackerRank],
     mock_hackerrank_api: respx.MockRouter,
     tmp_path: Path,
-    *,
     existing_file: bool,
 ) -> None:
     """Reject invalid directories before HTTP requests."""
@@ -213,10 +216,10 @@ async def test_invalid_directory(
 )
 @pytest.mark.parametrize(argnames="target_directory", argvalues=[True, False])
 async def test_symbolic_links(
+    *,
     client_type: type[HackerRank] | type[AsyncHackerRank],
     mock_hackerrank_api: respx.MockRouter,
     tmp_path: Path,
-    *,
     target_directory: bool,
 ) -> None:
     """Reject symbolic links before making an upload request."""
@@ -247,6 +250,7 @@ async def test_symbolic_links(
     ids=["sync", "async"],
 )
 async def test_retries_same_archive(
+    *,
     client_type: type[HackerRank] | type[AsyncHackerRank],
     mock_hackerrank_api: respx.MockRouter,
     tmp_path: Path,
@@ -258,7 +262,7 @@ async def test_retries_same_archive(
         _ = (tmp_path / "main.py").write_bytes(data=b"print(1)\n")
         archives: list[bytes] = []
 
-        def respond(request: httpx.Request) -> httpx.Response:
+        def respond(request: httpx.Request, /) -> httpx.Response:
             """Record each uploaded archive and fail the first attempt."""
             archives.append(_archive_bytes(request=request))
             if len(archives) == 1:

@@ -25,6 +25,7 @@ _BARE = json.loads(s='"not-a-list"')
 
 
 def _sync_calls(
+    *,
     client: HackerRank,
 ) -> list[tuple[str, Callable[[], object]]]:
     """Build sync callables that pass a bare string for each field."""
@@ -193,6 +194,7 @@ def _sync_calls(
 
 
 def _async_calls(
+    *,
     client: AsyncHackerRank,
 ) -> list[tuple[str, Callable[[], Awaitable[object]]]]:
     """Build async callables that pass a bare string for each field."""

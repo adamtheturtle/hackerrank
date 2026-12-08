@@ -126,7 +126,7 @@ def test_reject_invalid_configuration_items() -> None:
         b"version: 1\nconfiguration: []",
     ],
 )
-def test_reject_invalid_configuration(configuration: bytes) -> None:
+def test_reject_invalid_configuration(*, configuration: bytes) -> None:
     """Reject a malformed native configuration before rewriting the
     ZIP.
     """

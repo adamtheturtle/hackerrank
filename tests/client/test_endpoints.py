@@ -9,6 +9,7 @@ from hackerrank.client import HackerRank
 
 
 def test_list_tests(
+    *,
     hackerrank_client: HackerRank,
 ) -> None:
     """The tests list endpoint returns a populated page."""
@@ -20,7 +21,7 @@ def test_list_tests(
     argnames="invalid_data",
     argvalues=["invalid", ["invalid"]],
 )
-def test_list_tests_rejects_invalid_items(invalid_data: object) -> None:
+def test_list_tests_rejects_invalid_items(*, invalid_data: object) -> None:
     """The tests list rejects malformed response items."""
     with respx.mock(base_url="https://www.hackerrank.com") as router:
         _ = router.get(url="/x/api/v3/tests").respond(
@@ -37,6 +38,7 @@ def test_list_tests_rejects_invalid_items(invalid_data: object) -> None:
 
 
 def test_list_interviews(
+    *,
     hackerrank_client: HackerRank,
 ) -> None:
     """The interviews list endpoint returns a page."""
@@ -74,6 +76,7 @@ def test_get_interview_rejects_invalid_response() -> None:
 
 
 def test_list_users(
+    *,
     hackerrank_client: HackerRank,
 ) -> None:
     """The users list endpoint returns a page."""
@@ -82,6 +85,7 @@ def test_list_users(
 
 
 def test_list_teams(
+    *,
     hackerrank_client: HackerRank,
 ) -> None:
     """The teams list endpoint returns a page."""
@@ -90,6 +94,7 @@ def test_list_teams(
 
 
 def test_list_templates(
+    *,
     hackerrank_client: HackerRank,
 ) -> None:
     """The templates list endpoint returns a page."""
@@ -98,6 +103,7 @@ def test_list_templates(
 
 
 def test_list_audit_logs(
+    *,
     hackerrank_client: HackerRank,
 ) -> None:
     """The audit-log list endpoint returns a page."""
@@ -106,6 +112,7 @@ def test_list_audit_logs(
 
 
 def test_list_interview_templates(
+    *,
     hackerrank_client: HackerRank,
 ) -> None:
     """The interview-template list returns a page."""
@@ -114,6 +121,7 @@ def test_list_interview_templates(
 
 
 def test_list_questions(
+    *,
     hackerrank_client: HackerRank,
 ) -> None:
     """The questions list endpoint returns a page."""

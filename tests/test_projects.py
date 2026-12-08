@@ -9,7 +9,7 @@ import pytest
 from hackerrank.projects import build_project_archive
 
 
-def test_build_archive(tmp_path: Path) -> None:
+def test_build_archive(*, tmp_path: Path) -> None:
     """Preserve the selected bytes and executable mode."""
     script = tmp_path / "run.sh"
     _ = script.write_bytes(data=b"#!/bin/sh\r\n\x00\xff")
@@ -27,7 +27,7 @@ def test_build_archive(tmp_path: Path) -> None:
         )
 
 
-def test_reject_symlinked_directory(tmp_path: Path) -> None:
+def test_reject_symlinked_directory(*, tmp_path: Path) -> None:
     """A selected file cannot be reached through a symbolic link."""
     (tmp_path / "link").symlink_to(target=tmp_path, target_is_directory=True)
     with pytest.raises(expected_exception=ValueError, match="symbolic links"):
@@ -46,7 +46,7 @@ def test_reject_symlinked_directory(tmp_path: Path) -> None:
     ],
 )
 def test_reject_invalid_selected_files(
-    tmp_path: Path, names: list[str], pattern: str
+    *, tmp_path: Path, names: list[str], pattern: str
 ) -> None:
     """Require unique relative names pointing to regular files."""
     with pytest.raises(expected_exception=ValueError, match=pattern):
@@ -55,7 +55,7 @@ def test_reject_invalid_selected_files(
         )
 
 
-def test_reject_file_as_directory(tmp_path: Path) -> None:
+def test_reject_file_as_directory(*, tmp_path: Path) -> None:
     """Validate the base directory even for an empty file selection."""
     file = tmp_path / "file.txt"
     file.touch()

@@ -11,7 +11,7 @@ from tests.retries.responses import ZIP_BODY, error, ok
 from tests.retries.transports import ScriptedTransport
 
 
-def test_file_object_is_rewound_between_attempts(tmp_path: Path) -> None:
+def test_file_object_is_rewound_between_attempts(*, tmp_path: Path) -> None:
     """The zip is sent in full on every attempt.
 
     Args:
@@ -66,7 +66,7 @@ def test_bytes() -> None:
     )
 
 
-def test_seekable_file_is_rewound(tmp_path: Path) -> None:
+def test_seekable_file_is_rewound(*, tmp_path: Path) -> None:
     """A seekable file is returned to its start.
 
     Args:
@@ -81,7 +81,7 @@ def test_seekable_file_is_rewound(tmp_path: Path) -> None:
         assert handle.read() == b"data"
 
 
-def test_unseekable_file_is_refused(tmp_path: Path) -> None:
+def test_unseekable_file_is_refused(*, tmp_path: Path) -> None:
     """An unseekable file makes the request unrepeatable."""
 
     class _Unseekable(io.FileIO):

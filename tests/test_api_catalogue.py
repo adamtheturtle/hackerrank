@@ -191,6 +191,7 @@ def test_query_normalization_and_separate_scim_credentials() -> None:
     ],
 )
 def test_invalid_requests_fail_before_transport(
+    *,
     operation: str,
     path: dict[str, str | int] | None,
     query: dict[str, JSONValue] | None,
