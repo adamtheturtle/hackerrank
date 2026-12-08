@@ -11,7 +11,7 @@ from tests.retries.responses import PAGE_BODY, error, ok
 from tests.retries.transports import ScriptedTransport
 
 
-def test_retry_is_logged(caplog: pytest.LogCaptureFixture) -> None:
+def test_retry_is_logged(*, caplog: pytest.LogCaptureFixture) -> None:
     """Each retry is logged with what went wrong.
 
     Args:
@@ -32,6 +32,7 @@ def test_retry_is_logged(caplog: pytest.LogCaptureFixture) -> None:
 
 
 def test_transport_error_retry_names_the_error(
+    *,
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     """A retried transport error is named in the log.

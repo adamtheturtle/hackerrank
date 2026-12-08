@@ -9,7 +9,7 @@ from hackerrank.async_client import AsyncHackerRank  # noqa: TC001
 from hackerrank.client import HackerRank  # noqa: TC001
 
 
-def test_sync_ats(sync_client: HackerRank) -> None:
+def test_sync_ats(*, sync_client: HackerRank) -> None:
     """Exercise the ``ats`` namespace."""
     _ = sync_client.ats.codepair.invite(
         title="t",
@@ -45,7 +45,7 @@ def test_sync_ats(sync_client: HackerRank) -> None:
     )
 
 
-def test_sync_scim(sync_client: HackerRank) -> None:
+def test_sync_scim(*, sync_client: HackerRank) -> None:
     """Exercise the SCIM namespaces."""
     _ = sync_client.scim.users.list()
     _ = sync_client.scim.users.list(limit=1, offset=0)
@@ -76,6 +76,7 @@ def test_sync_scim(sync_client: HackerRank) -> None:
 
 @pytest.mark.asyncio
 async def test_async_ats(
+    *,
     async_client: AsyncHackerRank,
 ) -> None:
     """Exercise the async ``ats`` namespace."""
@@ -115,6 +116,7 @@ async def test_async_ats(
 
 @pytest.mark.asyncio
 async def test_async_scim(
+    *,
     async_client: AsyncHackerRank,
 ) -> None:
     """Exercise the async SCIM namespaces."""

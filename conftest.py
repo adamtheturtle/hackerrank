@@ -46,7 +46,7 @@ def _as_json_list(*, value: object) -> list[_JSONValue] | None:
         return None
 
 
-def pytest_addoption(parser: pytest.Parser) -> None:
+def pytest_addoption(parser: pytest.Parser, /) -> None:
     """Register command-line options used by this test suite.
 
     Args:
@@ -60,7 +60,7 @@ def pytest_addoption(parser: pytest.Parser) -> None:
     )
 
 
-def pytest_configure(config: pytest.Config) -> None:
+def pytest_configure(config: pytest.Config, /) -> None:
     """Register custom markers.
 
     Args:
@@ -76,8 +76,7 @@ def pytest_configure(config: pytest.Config) -> None:
 
 
 def pytest_collection_modifyitems(
-    config: pytest.Config,
-    items: list[pytest.Item],
+    config: pytest.Config, items: list[pytest.Item], /
 ) -> None:
     """Skip network tests unless ``--run-network`` is given.
 

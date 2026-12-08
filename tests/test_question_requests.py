@@ -78,6 +78,7 @@ class _Connection:
     ids=["sync-httpx", "async-httpx", "sync-httpx2", "async-httpx2"],
 )
 def fixture_connection(
+    *,
     request: pytest.FixtureRequest,
     respx_mock: respx.MockRouter,
     httpx2_mock: respx.Router,
@@ -366,6 +367,7 @@ class _Unseekable(FileIO):
 
 @pytest.mark.asyncio
 async def test_unseekable_upload_is_not_verified_or_retried(
+    *,
     connection: _Connection,
     tmp_path: Path,
 ) -> None:
@@ -419,6 +421,7 @@ def _recorded_requests(*, calls: Sequence[object]) -> list[httpx.Request]:
 
 @pytest.mark.asyncio
 async def test_failed_verification_retains_normal_retry_policy(
+    *,
     connection: _Connection,
 ) -> None:
     """A repeatable upload can still retry after inconclusive read-
@@ -457,7 +460,9 @@ async def _read_tests(*, connection: _Connection) -> None:
 
 
 @pytest.mark.asyncio
-async def test_unrelated_timeout_is_unchanged(connection: _Connection) -> None:
+async def test_unrelated_timeout_is_unchanged(
+    *, connection: _Connection
+) -> None:
     """Other read timeouts do not trigger project verification
     requests.
     """
