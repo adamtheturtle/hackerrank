@@ -5,7 +5,7 @@ from dataclasses import dataclass
 import pytest
 
 
-@dataclass(kw_only=True)
+@dataclass(kw_only=True, frozen=True)
 class SleepRecorder:
     """Record requested delays without waiting."""
 
