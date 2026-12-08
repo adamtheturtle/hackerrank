@@ -73,7 +73,7 @@ dev = [
     "pylint-per-file-ignores==4.0.0",
     "pyproject-fmt==2.31.4",
     "pyprojroot==0.3.0",
-    "pyrefly==1.4.1",
+    "pyrefly==1.5.2",
     "pyright==1.1.414",
     "pyroma==5.0.1",
     "pytest==9.2.0",
@@ -588,6 +588,10 @@ num_workers = "auto"
 
 [tool.pyrefly]
 search-path = [ "." ]
+# Pyrefly 1.5 added use-site checks for Any, including types from dependencies.
+# Keep the existing strict checks while upgrading the checker.
+errors.explicit-any-use = false
+errors.partially-unknown-type = false
 enabled-ignores = [ "pyrefly" ]
 preset = "all"
 
