@@ -15,6 +15,23 @@ from tests.retries.responses import PAGE_BODY, error, ok, response
 from tests.retries.transports import ScriptedTransport
 
 
+@pytest.mark.parametrize(
+    argnames="retry_after",
+    argvalues=["nan", "inf", "-inf"],
+)
+def test_non_finite_retry_after_falls_back_to_backoff(
+    *, retry_after: str
+) -> None:
+    """Use exponential backoff when Retry-After gives no finite delay.
+
+    Args:
+        retry_after: A header value that supplies no finite delay.
+    """
+    expected_backoff = 0.5
+    delay = delay_seconds(attempt=1, headers={"Retry-After": retry_after})
+    assert delay == expected_backoff
+
+
 def test_backoff_float_limit() -> None:
     """Large attempts preserve the documented overflow behavior."""
     assert delay_seconds(attempt=1024, headers=None) == 2.0**1022

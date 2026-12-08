@@ -180,16 +180,15 @@ def _files_are_repeatable(*, files: MultipartFiles) -> bool:
 def _retry_after_seconds(*, headers: Mapping[str, str]) -> float | None:
     """Read a delay from a ``Retry-After`` header.
 
-    Only the delay-seconds form is understood. The HTTP-date form
-    falls back to the usual backoff rather than being misread as a
-    number.
+    The HTTP-date form and non-finite values fall back to the usual
+    backoff.
 
     Args:
         headers: The response headers.
 
     Returns:
         The number of seconds to wait, or ``None`` if the header is
-        absent or is not a number of seconds.
+        absent or is not a finite number of seconds.
     """
     lowered = {key.lower(): value for key, value in headers.items()}
     value = lowered.get("retry-after")
@@ -198,6 +197,8 @@ def _retry_after_seconds(*, headers: Mapping[str, str]) -> float | None:
     try:
         seconds = float(value)
     except ValueError:
+        return None
+    if not math.isfinite(seconds):
         return None
     return max(seconds, 0.0)
 
@@ -209,6 +210,7 @@ def delay_seconds(*, attempt: int, headers: Mapping[str, str] | None) -> float:
     pre: attempt >= 1
     raises: OverflowError
     post[]:
+        math.isfinite(_)
         _ >= 0.0
         bool(headers) or _ == 2.0 ** (attempt - 2)
 
