@@ -7,6 +7,8 @@ from zipfile import ZIP_DEFLATED, BadZipFile, ZipFile
 import yaml
 from beartype import beartype
 from pydantic import BaseModel, field_validator
+from pydantic_yaml import to_yaml_str
+from ruamel.yaml import YAML
 
 _CONFIGURATION_VERSION = 1.0
 
@@ -44,7 +46,7 @@ class ProjectConfiguration(
 
     @field_validator("version")
     @classmethod
-    def _require_version_one(cls, version: float) -> float:
+    def _require_version_one(cls, version: float, /) -> float:
         """Reject versions outside the supported schema."""
         if version != _CONFIGURATION_VERSION:
             message = "Project configuration requires version 1.0."
@@ -53,10 +55,11 @@ class ProjectConfiguration(
 
     def to_yaml(self) -> bytes:
         """Render a UTF-8 native configuration document."""
-        # Remove the ignore once Pyright ships the `FloatInt` alias.
-        return yaml.safe_dump(  # pyright: ignore[reportUnknownMemberType]
-            data=self.model_dump(), sort_keys=False
-        ).encode(encoding="utf-8")
+        writer = YAML(typ="rt")
+        # Quote strings like "On" for readers that use YAML 1.1.
+        writer.version = (1, 1)
+        rendered = to_yaml_str(model=self, custom_yaml_writer=writer)
+        return rendered.encode(encoding="utf-8")
 
 
 def _is_mapping(value: object, /) -> TypeIs[dict[object, object]]:

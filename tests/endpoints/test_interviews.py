@@ -12,7 +12,7 @@ from hackerrank.async_client import AsyncHackerRank
 from hackerrank.client import HackerRank
 
 
-def test_sync_interviews(sync_client: HackerRank) -> None:
+def test_sync_interviews(*, sync_client: HackerRank) -> None:
     """Exercise the ``interviews`` namespace."""
     _ = sync_client.interviews.list()
     _ = sync_client.interviews.list(
@@ -64,7 +64,7 @@ def test_sync_interviews(sync_client: HackerRank) -> None:
     _ = sync_client.interviews.get_transcript(interview_id="iv1")
 
 
-def test_sync_interview_templates(sync_client: HackerRank) -> None:
+def test_sync_interview_templates(*, sync_client: HackerRank) -> None:
     """Exercise the ``interview_templates`` namespace."""
     _ = sync_client.interview_templates.list()
     _ = sync_client.interview_templates.list(
@@ -101,7 +101,7 @@ def test_sync_template_questions_contract() -> None:
     """Send the documented add and remove question requests."""
     requests: list[httpx.Request] = []
 
-    def template_response(request: httpx.Request) -> httpx.Response:
+    def template_response(request: httpx.Request, /) -> httpx.Response:
         """Record a request and return a live-shaped response."""
         requests.append(request)
         return httpx.Response(
@@ -141,7 +141,7 @@ def test_sync_template_questions_contract() -> None:
     assert removed.questions == []
 
 
-def test_sync_explicit_sharing_roles(sync_client: HackerRank) -> None:
+def test_sync_explicit_sharing_roles(*, sync_client: HackerRank) -> None:
     """Exercise the ``explicit_sharing_roles`` namespace."""
     sharing = sync_client.interview_templates.explicit_sharing_roles
     sharing.update_access(
@@ -166,7 +166,7 @@ def test_explicit_sharing_roles_contract() -> None:
     """Send the documented sharing request bodies."""
     requests: list[httpx.Request] = []
 
-    def sharing_response(request: httpx.Request) -> httpx.Response:
+    def sharing_response(request: httpx.Request, /) -> httpx.Response:
         """Record a request and return a live-shaped response."""
         requests.append(request)
         return httpx.Response(
@@ -224,7 +224,7 @@ def test_sync_interview_template_contract() -> None:
     """Use the current request and response fields for templates."""
     requests: list[httpx.Request] = []
 
-    def template_response(request: httpx.Request) -> httpx.Response:
+    def template_response(request: httpx.Request, /) -> httpx.Response:
         """Record a request and return a live-shaped response."""
         requests.append(request)
         return httpx.Response(
@@ -280,6 +280,7 @@ def test_sync_interview_template_contract() -> None:
 
 @pytest.mark.asyncio
 async def test_async_interviews(
+    *,
     async_client: AsyncHackerRank,
 ) -> None:
     """Exercise the async ``interviews`` namespace."""
@@ -337,6 +338,7 @@ async def test_async_interviews(
 
 @pytest.mark.asyncio
 async def test_async_interview_templates(
+    *,
     async_client: AsyncHackerRank,
 ) -> None:
     """Exercise the async ``interview_templates`` namespace."""
@@ -382,7 +384,7 @@ async def test_async_template_questions_contract() -> None:
     """Send the documented add and remove question requests."""
     requests: list[httpx.Request] = []
 
-    def template_response(request: httpx.Request) -> httpx.Response:
+    def template_response(request: httpx.Request, /) -> httpx.Response:
         """Record a request and return a live-shaped response."""
         requests.append(request)
         return httpx.Response(
@@ -424,6 +426,7 @@ async def test_async_template_questions_contract() -> None:
 
 @pytest.mark.asyncio
 async def test_async_explicit_sharing_roles(
+    *,
     async_client: AsyncHackerRank,
 ) -> None:
     """Exercise the async ``explicit_sharing_roles`` namespace."""
@@ -451,7 +454,7 @@ async def test_async_interview_template_contract() -> None:
     """Use current template fields in the async client."""
     requests: list[httpx.Request] = []
 
-    def template_response(request: httpx.Request) -> httpx.Response:
+    def template_response(request: httpx.Request, /) -> httpx.Response:
         """Record a request and return a live-shaped response."""
         requests.append(request)
         return httpx.Response(

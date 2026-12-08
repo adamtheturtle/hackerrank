@@ -17,6 +17,7 @@ project = _pyproject_config.name
 author = _pyproject_config.author
 
 extensions = [
+    "sphinx.ext.coverage",
     "myst_parser",
     "sphinx_copybutton",
     "sphinx.ext.autodoc",
@@ -110,3 +111,5 @@ rst_prolog = f"""
 .. |github-owner| replace:: adamtheturtle
 .. |github-repository| replace:: hackerrank
 """
+
+coverage_modules = ["hackerrank"]

@@ -21,7 +21,7 @@ def test_backoff_float_limit() -> None:
         _ = delay_seconds(attempt=1025, headers=None)
 
 
-def test_backoff_is_exponential(sleeps: list[float]) -> None:
+def test_backoff_is_exponential(*, sleeps: list[float]) -> None:
     """Each delay is twice the one before it.
 
     Args:
@@ -36,7 +36,7 @@ def test_backoff_is_exponential(sleeps: list[float]) -> None:
     assert sleeps == [0.5, 1.0, 2.0, 4.0]
 
 
-def test_retry_after_is_honoured(sleeps: list[float]) -> None:
+def test_retry_after_is_honoured(*, sleeps: list[float]) -> None:
     """A ``Retry-After`` header replaces the backoff.
 
     Args:
@@ -86,6 +86,7 @@ def test_invalid_retry_after_falls_back_to_backoff(
 
 
 def test_negative_retry_after_does_not_go_backwards(
+    *,
     sleeps: list[float],
 ) -> None:
     """A negative ``Retry-After`` waits no time at all.

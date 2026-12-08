@@ -56,12 +56,12 @@ async def test_reconcile_questions(
     responses = [_response(questions=initial)]
     requests: list[httpx.Request] = []
 
-    def read(request: httpx.Request) -> httpx.Response:
+    def read(request: httpx.Request, /) -> httpx.Response:
         """Capture a read and return its scripted response."""
         requests.append(request)
         return responses.pop(0)
 
-    def write(request: httpx.Request) -> httpx.Response:
+    def write(request: httpx.Request, /) -> httpx.Response:
         """Capture a write without returning membership."""
         requests.append(request)
         return _response(questions=None)

@@ -89,7 +89,7 @@ without invariance issues.
 
 
 @beartype
-def _json_object(value: dict[str, JSONValue]) -> dict[str, JSONValue]:
+def _json_object(*, value: dict[str, JSONValue]) -> dict[str, JSONValue]:
     """Return a runtime-validated JSON object."""
     return value
 
@@ -192,7 +192,7 @@ class CandidateDetail:
     value: str
 
     @classmethod
-    def from_dict(cls, data: CandidateDetailDict) -> Self:
+    def from_dict(cls, *, data: CandidateDetailDict) -> Self:
         """Create from an API response dictionary.
 
         Args:
@@ -224,6 +224,7 @@ class CandidateSearchAttemptResult:
     @classmethod
     def from_dict(
         cls,
+        *,
         data: CandidateSearchAttemptResultDict,
     ) -> Self:
         """Create from an API response dictionary.
@@ -258,7 +259,7 @@ class CandidateSearchResult:
     attempts: list[CandidateSearchAttemptResult]
 
     @classmethod
-    def from_dict(cls, data: CandidateSearchResultDict) -> Self:
+    def from_dict(cls, *, data: CandidateSearchResultDict) -> Self:
         """Create from an API response dictionary.
 
         Args:
@@ -289,7 +290,7 @@ class Interviewer:
     name: str | None = None
 
     @classmethod
-    def from_dict(cls, data: InterviewerDict) -> Self:
+    def from_dict(cls, *, data: InterviewerDict) -> Self:
         """Create from an API response dictionary.
 
         Args:
@@ -334,7 +335,7 @@ class Interview:
     ai_assistant_available: bool | None = None
 
     @classmethod
-    def from_dict(cls, data: InterviewDict) -> Self:
+    def from_dict(cls, *, data: InterviewDict) -> Self:
         """Create from an API response dictionary.
 
         Args:
@@ -401,6 +402,7 @@ class InterviewTranscriptMessage:
     @classmethod
     def from_dict(
         cls,
+        *,
         data: InterviewTranscriptMessageDict,
     ) -> Self:
         """Create from an API response dictionary.
@@ -429,7 +431,7 @@ class InterviewTranscript:
     messages: list[InterviewTranscriptMessage]
 
     @classmethod
-    def from_dict(cls, data: InterviewTranscriptDict) -> Self:
+    def from_dict(cls, *, data: InterviewTranscriptDict) -> Self:
         """Create from an API response dictionary.
 
         Args:
@@ -464,7 +466,7 @@ class InterviewTemplate:
     editor_access: bool | None = None
 
     @classmethod
-    def from_dict(cls, data: InterviewTemplateDict) -> Self:
+    def from_dict(cls, *, data: InterviewTemplateDict) -> Self:
         """Create from an API response dictionary.
 
         Args:
@@ -497,7 +499,7 @@ class EnvironmentRuntime:
     version: str
 
     @classmethod
-    def from_dict(cls, data: EnvironmentRuntimeDict) -> Self:
+    def from_dict(cls, *, data: EnvironmentRuntimeDict) -> Self:
         """Create from an API response dictionary.
 
         Args:
@@ -522,7 +524,7 @@ class Environment:
     sample_project_url: str | None = None
 
     @classmethod
-    def from_dict(cls, data: EnvironmentDict) -> Self:
+    def from_dict(cls, *, data: EnvironmentDict) -> Self:
         """Create from an API response dictionary.
 
         Args:
@@ -585,7 +587,7 @@ class Question:
         )
 
     @classmethod
-    def from_dict(cls, data: QuestionDict) -> Self:
+    def from_dict(cls, *, data: QuestionDict) -> Self:
         """Create from an API response dictionary.
 
         Args:
@@ -681,7 +683,7 @@ class TestCandidateDetailField:
     options: list[str] | None = None
 
     @classmethod
-    def from_dict(cls, data: TestCandidateDetailFieldDict) -> Self:
+    def from_dict(cls, *, data: TestCandidateDetailFieldDict) -> Self:
         """Create from an API response dictionary.
 
         Args:
@@ -747,7 +749,7 @@ class Test:
     ide_config: str | None = None
 
     @classmethod
-    def from_dict(cls, data: TestDict) -> Self:
+    def from_dict(cls, *, data: TestDict) -> Self:
         """Create from an API response dictionary.
 
         Args:
@@ -877,7 +879,7 @@ class TestCandidate:
     proctor_images: list[str] | None = None
 
     @classmethod
-    def from_dict(cls, data: TestCandidateDict) -> Self:
+    def from_dict(cls, *, data: TestCandidateDict) -> Self:
         """Create from an API response dictionary.
 
         Args:
@@ -977,7 +979,7 @@ class Inviter:
     activated: bool | None = None
 
     @classmethod
-    def from_dict(cls, data: InviterDict) -> Self:
+    def from_dict(cls, *, data: InviterDict) -> Self:
         """Create from an API response dictionary.
 
         Args:
@@ -1040,7 +1042,7 @@ class User:
     last_activity_time: str | None = None
 
     @classmethod
-    def from_dict(cls, data: UserDict) -> Self:
+    def from_dict(cls, *, data: UserDict) -> Self:
         """Create from an API response dictionary.
 
         Args:
@@ -1107,7 +1109,7 @@ class Team:
     departments: list[str] | None = None
 
     @classmethod
-    def from_dict(cls, data: TeamDict) -> Self:
+    def from_dict(cls, *, data: TeamDict) -> Self:
         """Create from an API response dictionary.
 
         Args:
@@ -1140,7 +1142,7 @@ class UserTeamMembership:
     user: str
 
     @classmethod
-    def from_dict(cls, data: UserTeamMembershipDict) -> Self:
+    def from_dict(cls, *, data: UserTeamMembershipDict) -> Self:
         """Create from an API response dictionary.
 
         Args:
@@ -1170,7 +1172,7 @@ class Template:
     user: str | None = None
 
     @classmethod
-    def from_dict(cls, data: TemplateDict) -> Self:
+    def from_dict(cls, *, data: TemplateDict) -> Self:
         """Create from an API response dictionary.
 
         Args:
@@ -1206,7 +1208,7 @@ class AuditLog:
     created_at: str | None = None
 
     @classmethod
-    def from_dict(cls, data: AuditLogDict) -> Self:
+    def from_dict(cls, *, data: AuditLogDict) -> Self:
         """Create from an API response dictionary.
 
         Args:
@@ -1243,7 +1245,7 @@ class CandidateInvite:
     id: int | str
 
     @classmethod
-    def from_dict(cls, data: CandidateInviteDict) -> Self:
+    def from_dict(cls, *, data: CandidateInviteDict) -> Self:
         """Create from an API response dictionary.
 
         Args:
@@ -1272,7 +1274,7 @@ class ATSCodePair:
     interview_metadata: dict[str, JSONValue] | None = None
 
     @classmethod
-    def from_dict(cls, data: ATSCodePairDict) -> Self:
+    def from_dict(cls, *, data: ATSCodePairDict) -> Self:
         """Create from an API response dictionary.
 
         Args:
@@ -1304,7 +1306,7 @@ class ATSCodeScreen:
     accept_result_updates: bool | None = None
 
     @classmethod
-    def from_dict(cls, data: ATSCodeScreenDict) -> Self:
+    def from_dict(cls, *, data: ATSCodeScreenDict) -> Self:
         """Create from an API response dictionary.
 
         Args:
@@ -1341,7 +1343,7 @@ class SCIMUser:
     schemas: list[str] | None = None
 
     @classmethod
-    def from_dict(cls, data: SCIMUserDict) -> Self:
+    def from_dict(cls, *, data: SCIMUserDict) -> Self:
         """Create from an API response dictionary.
 
         Args:
@@ -1373,7 +1375,7 @@ class SCIMTeam:
     schemas: list[str] | None = None
 
     @classmethod
-    def from_dict(cls, data: SCIMTeamDict) -> Self:
+    def from_dict(cls, *, data: SCIMTeamDict) -> Self:
         """Create from an API response dictionary.
 
         Args:
@@ -1478,7 +1480,7 @@ class SCIMMessage:
     schemas: list[str] | None = None
 
     @classmethod
-    def from_dict(cls, data: SCIMMessageDict) -> Self:
+    def from_dict(cls, *, data: SCIMMessageDict) -> Self:
         """Create from an API response dictionary.
 
         Args:

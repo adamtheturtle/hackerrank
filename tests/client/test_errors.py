@@ -41,6 +41,7 @@ from hackerrank.exceptions import (
     ],
 )
 def test_status_maps_to_specific_error(
+    *,
     status_code: HTTPStatus,
     expected: type[HackerRankError],
 ) -> None:

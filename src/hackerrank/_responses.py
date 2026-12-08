@@ -20,6 +20,7 @@ def _is_interviews(
 
 
 def object_response(
+    *,
     value: object,
 ) -> dict[str, _dict_types.JSONValue]:
     """Return a runtime-validated API response object."""
@@ -48,7 +49,7 @@ def response_data[Response](
 
 
 @beartype
-def interview_items(value: object) -> list[_dict_types.InterviewDict]:
+def interview_items(*, value: object) -> list[_dict_types.InterviewDict]:
     """Return runtime-validated interview response objects."""
     if not _is_interviews(value):
         message = "Expected the response data to contain interview objects."
@@ -66,7 +67,7 @@ def _is_environment(
 
 
 @beartype
-def environment_response(value: object) -> _dict_types.EnvironmentDict:
+def environment_response(*, value: object) -> _dict_types.EnvironmentDict:
     """Return a runtime-validated environment response object."""
     if not _is_environment(value):
         message = "Expected the response data to contain an environment."
