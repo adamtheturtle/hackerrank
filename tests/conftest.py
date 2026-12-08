@@ -77,6 +77,7 @@ _SCIM_GROUP_MESSAGE_OBJ: dict[str, JSONValue] = {
 
 @pytest.fixture(name="hackerrank_client")
 def fixture_hackerrank_client(
+    *,
     mock_hackerrank_api: respx.MockRouter,
 ) -> Generator[HackerRank]:
     """Provide a sync ``HackerRank`` client wired to the mock API.
@@ -97,7 +98,7 @@ def fixture_hackerrank_client(
 
 @async_fixture(name="async_hackerrank_client")
 async def fixture_async_hackerrank_client(
-    mock_hackerrank_api: respx.MockRouter,
+    mock_hackerrank_api: respx.MockRouter, /
 ) -> AsyncGenerator[AsyncHackerRank]:
     """Provide an async ``AsyncHackerRank`` client.
 
@@ -217,6 +218,7 @@ def fixture_stub_router() -> Generator[respx.MockRouter]:
 
 @pytest.fixture(name="sync_client")
 def fixture_sync_client(
+    *,
     stub_router: respx.MockRouter,
 ) -> Generator[HackerRank]:
     """Provide a sync client wired to the stub router.
@@ -237,7 +239,7 @@ def fixture_sync_client(
 
 @async_fixture(name="async_client")
 async def fixture_async_client(
-    stub_router: respx.MockRouter,
+    stub_router: respx.MockRouter, /
 ) -> AsyncGenerator[AsyncHackerRank]:
     """Provide an async client wired to the stub router.
 

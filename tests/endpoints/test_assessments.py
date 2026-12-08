@@ -10,7 +10,7 @@ from hackerrank.client import HackerRank  # noqa: TC001
 from hackerrank.types import TestsUpdate
 
 
-def test_sync_tests(sync_client: HackerRank) -> None:
+def test_sync_tests(*, sync_client: HackerRank) -> None:
     """Exercise the ``tests`` namespace."""
     _ = sync_client.tests.list()
     _ = sync_client.tests.list(limit=1, offset=0)
@@ -100,7 +100,7 @@ def test_sync_tests(sync_client: HackerRank) -> None:
     )
 
 
-def test_sync_test_candidates(sync_client: HackerRank) -> None:
+def test_sync_test_candidates(*, sync_client: HackerRank) -> None:
     """Exercise the ``tests.candidates`` namespace."""
     ns = sync_client.tests.candidates
     _ = ns.list(test_id="t1")
@@ -167,14 +167,14 @@ def test_sync_test_candidates(sync_client: HackerRank) -> None:
     )
 
 
-def test_sync_templates(sync_client: HackerRank) -> None:
+def test_sync_templates(*, sync_client: HackerRank) -> None:
     """Exercise the ``templates`` namespace."""
     _ = sync_client.templates.list()
     _ = sync_client.templates.list(limit=1, offset=0, access="owned")
     _ = sync_client.templates.get(template_id="tpl1")
 
 
-def test_sync_candidates(sync_client: HackerRank) -> None:
+def test_sync_candidates(*, sync_client: HackerRank) -> None:
     """Exercise the top-level ``candidates`` namespace."""
     _ = sync_client.candidates.search(query="jane")
     _ = sync_client.candidates.search(
@@ -186,6 +186,7 @@ def test_sync_candidates(sync_client: HackerRank) -> None:
 
 @pytest.mark.asyncio
 async def test_async_tests(
+    *,
     async_client: AsyncHackerRank,
 ) -> None:
     """Exercise the async ``tests`` namespace."""
@@ -279,6 +280,7 @@ async def test_async_tests(
 
 @pytest.mark.asyncio
 async def test_async_test_candidates(
+    *,
     async_client: AsyncHackerRank,
 ) -> None:
     """Exercise the async ``tests.candidates`` namespace."""
@@ -349,6 +351,7 @@ async def test_async_test_candidates(
 
 @pytest.mark.asyncio
 async def test_async_templates(
+    *,
     async_client: AsyncHackerRank,
 ) -> None:
     """Exercise the async ``templates`` namespace."""
@@ -363,6 +366,7 @@ async def test_async_templates(
 
 @pytest.mark.asyncio
 async def test_async_candidates(
+    *,
     async_client: AsyncHackerRank,
 ) -> None:
     """Exercise the async top-level ``candidates`` namespace."""

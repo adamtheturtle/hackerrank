@@ -10,7 +10,7 @@ from hackerrank.client import HackerRank  # noqa: TC001
 from hackerrank.types import UserUpdate
 
 
-def test_sync_users(sync_client: HackerRank) -> None:
+def test_sync_users(*, sync_client: HackerRank) -> None:
     """Exercise the ``users`` namespace."""
     _ = sync_client.users.list()
     _ = sync_client.users.list(limit=1, offset=0)
@@ -70,7 +70,7 @@ def test_sync_users(sync_client: HackerRank) -> None:
     sync_client.users.delete(user_id="u1")
 
 
-def test_sync_teams(sync_client: HackerRank) -> None:
+def test_sync_teams(*, sync_client: HackerRank) -> None:
     """Exercise the ``teams`` namespace."""
     _ = sync_client.teams.list()
     _ = sync_client.teams.list(limit=1, offset=0)
@@ -96,7 +96,7 @@ def test_sync_teams(sync_client: HackerRank) -> None:
     sync_client.teams.delete(team_id="tm1")
 
 
-def test_sync_team_memberships(sync_client: HackerRank) -> None:
+def test_sync_team_memberships(*, sync_client: HackerRank) -> None:
     """Exercise the ``teams.memberships`` namespace."""
     ns = sync_client.teams.memberships
     _ = ns.list(team_id="tm1")
@@ -107,7 +107,7 @@ def test_sync_team_memberships(sync_client: HackerRank) -> None:
     ns.delete(team_id="tm1", user_id="u1")
 
 
-def test_sync_audit_logs(sync_client: HackerRank) -> None:
+def test_sync_audit_logs(*, sync_client: HackerRank) -> None:
     """Exercise the ``audit_logs`` namespace."""
     _ = sync_client.audit_logs.list()
     _ = sync_client.audit_logs.list(
@@ -119,6 +119,7 @@ def test_sync_audit_logs(sync_client: HackerRank) -> None:
 
 @pytest.mark.asyncio
 async def test_async_users(
+    *,
     async_client: AsyncHackerRank,
 ) -> None:
     """Exercise the async ``users`` namespace."""
@@ -182,6 +183,7 @@ async def test_async_users(
 
 @pytest.mark.asyncio
 async def test_async_teams(
+    *,
     async_client: AsyncHackerRank,
 ) -> None:
     """Exercise the async ``teams`` namespace."""
@@ -211,6 +213,7 @@ async def test_async_teams(
 
 @pytest.mark.asyncio
 async def test_async_team_memberships(
+    *,
     async_client: AsyncHackerRank,
 ) -> None:
     """Exercise the async ``teams.memberships`` namespace."""
@@ -225,6 +228,7 @@ async def test_async_team_memberships(
 
 @pytest.mark.asyncio
 async def test_async_audit_logs(
+    *,
     async_client: AsyncHackerRank,
 ) -> None:
     """Exercise the async ``audit_logs`` namespace."""

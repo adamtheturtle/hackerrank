@@ -106,7 +106,7 @@ async def test_reconcile_question_order(
     readbacks = iter(rebuild.readbacks)
     calls: list[str] = []
 
-    def read(_request: httpx.Request) -> httpx.Response:
+    def read(_request: httpx.Request, /) -> httpx.Response:
         """Record a read and return the next stored question list."""
         calls.append("read")
         return httpx.Response(
@@ -118,7 +118,7 @@ async def test_reconcile_question_order(
             },
         )
 
-    def add(request: httpx.Request) -> httpx.Response:
+    def add(request: httpx.Request, /) -> httpx.Response:
         """Record the IDs sent with an addition."""
         calls.append(f"add {request.content.decode(encoding='utf-8')}")
         return httpx.Response(
@@ -126,7 +126,7 @@ async def test_reconcile_question_order(
             json={"id": "12345", "name": "Sample template"},
         )
 
-    def remove(request: httpx.Request) -> httpx.Response:
+    def remove(request: httpx.Request, /) -> httpx.Response:
         """Record the single ID sent with a removal."""
         calls.append(f"remove {request.url.params['question_id']}")
         return httpx.Response(
@@ -138,7 +138,7 @@ async def test_reconcile_question_order(
         """Record the interval between successful adds."""
         calls.append(f"pause {seconds}")
 
-    async def record_async_pause(delay: int) -> None:
+    async def record_async_pause(*, delay: int) -> None:
         """Record the async interval without waiting."""
         record_pause(delay)
 

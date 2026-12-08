@@ -30,6 +30,7 @@ from hackerrank.transports import (
     ],
 )
 async def test_timeout(
+    *,
     configured_timeout: object,
     expected: httpx.Timeout,
 ) -> None:
@@ -73,7 +74,7 @@ async def test_is_async_transport() -> None:
 
 
 @pytest.mark.asyncio
-async def test_timeout_and_response(httpx2_mock: respx.Router) -> None:
+async def test_timeout_and_response(*, httpx2_mock: respx.Router) -> None:
     """A native async HTTPX2 request produces a transport response."""
     timeout = httpx2.Timeout(timeout=12.5)
     url = "https://api.example/x/api/v3/tests"
@@ -103,6 +104,7 @@ async def test_timeout_and_response(httpx2_mock: respx.Router) -> None:
 
 @pytest.mark.asyncio
 async def test_hackerrank_uses_httpx2(
+    *,
     httpx2_mock: respx.Router,
 ) -> None:
     """AsyncHackerRank parses a response sent through HTTPX2."""

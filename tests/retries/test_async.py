@@ -67,6 +67,7 @@ async def test_non_transient_status_is_not_repeated() -> None:
 
 @pytest.mark.asyncio
 async def test_repeatable_request_is_retried(
+    *,
     sleeps: list[float],
 ) -> None:
     """A repeatable async request is retried until it succeeds.
@@ -92,7 +93,7 @@ async def test_repeatable_request_is_retried(
 
 
 @pytest.mark.asyncio
-async def test_transport_error_is_retried(sleeps: list[float]) -> None:
+async def test_transport_error_is_retried(*, sleeps: list[float]) -> None:
     """An async transport error on a repeatable request is retried.
 
     Args:
@@ -117,6 +118,7 @@ async def test_transport_error_is_retried(sleeps: list[float]) -> None:
 
 @pytest.mark.asyncio
 async def test_httpx2_transport_error_is_retried(
+    *,
     sleeps: list[float],
 ) -> None:
     """A native async HTTPX2 transport error is retried.
@@ -176,6 +178,7 @@ async def test_create_is_not_repeated() -> None:
 
 @pytest.mark.asyncio
 async def test_file_object_is_rewound_between_attempts(
+    *,
     tmp_path: Path,
 ) -> None:
     """The async upload sends the zip in full on every attempt.

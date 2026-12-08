@@ -80,6 +80,7 @@ def test_user_update_body_omission_rejected_by_constructor() -> None:
 
 
 def test_user_update_body_omission_rejected_by_beartype(
+    *,
     sync_client: HackerRank,
 ) -> None:
     """Passing a bare mapping to ``users.update`` is rejected.
@@ -125,7 +126,7 @@ def test_user_update_body_sync_update_sends_serialized_body() -> None:
     """
     requests: list[httpx.Request] = []
 
-    def capture(request: httpx.Request) -> httpx.Response:
+    def capture(request: httpx.Request, /) -> httpx.Response:
         """Record the request and return an empty success."""
         requests.append(request)
         return httpx.Response(status_code=200, json={})
@@ -148,7 +149,7 @@ async def test_user_update_body_async_update_sends_serialized_body() -> None:
     """
     requests: list[httpx.Request] = []
 
-    def capture(request: httpx.Request) -> httpx.Response:
+    def capture(request: httpx.Request, /) -> httpx.Response:
         """Record the request and return an empty success."""
         requests.append(request)
         return httpx.Response(status_code=200, json={})
@@ -165,6 +166,7 @@ async def test_user_update_body_async_update_sends_serialized_body() -> None:
 
 @pytest.mark.asyncio
 async def test_user_update_body_async_omission_rejected_by_beartype(
+    *,
     async_client: AsyncHackerRank,
 ) -> None:
     """Passing a bare mapping to async ``users.update`` is
@@ -189,6 +191,7 @@ def test_tests_update_body_omission_rejected_by_constructor() -> None:
 
 
 def test_tests_update_body_omission_rejected_by_beartype(
+    *,
     sync_client: HackerRank,
 ) -> None:
     """Passing a bare mapping to ``tests.update`` is rejected.
@@ -250,7 +253,7 @@ def test_tests_update_body_sync_update_sends_serialized_body() -> None:
     """
     requests: list[httpx.Request] = []
 
-    def capture(request: httpx.Request) -> httpx.Response:
+    def capture(request: httpx.Request, /) -> httpx.Response:
         """Record the request and return an empty success."""
         requests.append(request)
         return httpx.Response(status_code=200, json={})
@@ -273,7 +276,7 @@ async def test_tests_update_body_async_update_sends_serialized_body() -> None:
     """
     requests: list[httpx.Request] = []
 
-    def capture(request: httpx.Request) -> httpx.Response:
+    def capture(request: httpx.Request, /) -> httpx.Response:
         """Record the request and return an empty success."""
         requests.append(request)
         return httpx.Response(status_code=200, json={})
@@ -290,6 +293,7 @@ async def test_tests_update_body_async_update_sends_serialized_body() -> None:
 
 @pytest.mark.asyncio
 async def test_tests_update_body_async_omission_rejected_by_beartype(
+    *,
     async_client: AsyncHackerRank,
 ) -> None:
     """Passing a bare mapping to async ``tests.update`` is

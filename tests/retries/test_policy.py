@@ -43,7 +43,7 @@ def test_retries_are_used_when_asked_for() -> None:
     assert transport.methods == ["GET", "GET", "GET"]
 
 
-def test_retries_are_exhausted(sleeps: list[float]) -> None:
+def test_retries_are_exhausted(*, sleeps: list[float]) -> None:
     """The last failure is raised once the retries run out.
 
     Args:
@@ -59,7 +59,7 @@ def test_retries_are_exhausted(sleeps: list[float]) -> None:
     assert sleeps == [0.5, 1.0]
 
 
-def test_create_is_not_repeated(sleeps: list[float]) -> None:
+def test_create_is_not_repeated(*, sleeps: list[float]) -> None:
     """A create is sent once, because the write may have landed.
 
     Args:
@@ -101,6 +101,7 @@ def test_upsert_post_is_repeated() -> None:
     ],
 )
 def test_non_transient_status_is_not_repeated(
+    *,
     status_code: HTTPStatus,
     expected_error: type[HackerRankError],
     sleeps: list[float],
