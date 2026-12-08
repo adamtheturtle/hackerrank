@@ -588,6 +588,10 @@ num_workers = "auto"
 
 [tool.pyrefly]
 search-path = [ "." ]
+# Pyrefly 1.5 added use-site checks for Any, including types from dependencies.
+# Keep the existing strict checks while upgrading the checker.
+errors.explicit-any-use = false
+errors.partially-unknown-type = false
 enabled-ignores = [ "pyrefly" ]
 preset = "all"
 
