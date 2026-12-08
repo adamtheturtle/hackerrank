@@ -661,6 +661,7 @@ per_file_enforcement."tests/**" = "all"
 
 [tool.importlinter]
 root_package = "hackerrank"
+include_external_packages = true
 
 [[tool.importlinter.contracts]]
 id = "clients-independent"
@@ -669,6 +670,22 @@ type = "independence"
 modules = [
     "hackerrank.client",
     "hackerrank.async_client",
+]
+
+[[tool.importlinter.contracts]]
+id = "offline-project-helpers"
+name = "Offline project helpers are independent of clients and transports"
+type = "forbidden"
+source_modules = [
+    "hackerrank.projects",
+    "hackerrank.project_configuration",
+]
+forbidden_modules = [
+    "hackerrank.client",
+    "hackerrank.async_client",
+    "hackerrank.transports",
+    "httpx",
+    "httpx2",
 ]
 
 [tool.strict_kwargs]
