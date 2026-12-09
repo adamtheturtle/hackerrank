@@ -8,7 +8,7 @@ requires = [
 [project]
 name = "hackerrank"
 description = "Interact with the HackerRank for Work API."
-readme = { file = "README.rst", content-type = "text/x-rst" }
+readme = { file = "README.md", content-type = "text/markdown" }
 keywords = [
     "client",
     "hackerrank",
@@ -213,7 +213,7 @@ lint.preview = true
 "MESSAGES CONTROL".per-file-ignores = [
     "docs/source/conf.py:invalid-name",
     "docs/source/doccmd_*.py:invalid-name",
-    "doccmd_README_rst_*.py:invalid-name",
+    "doccmd_README_md_*.py:invalid-name",
 ]
 DEPRECATED_BUILTINS.bad-functions = [
     # Use Pylint until Ruff can ban bare builtin calls, or until custom rules
