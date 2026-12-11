@@ -309,7 +309,7 @@ ignore = [
 ]
 
 [tool.vulture]
-exclude = [ ".context", ".venv" ]
+exclude = [ "*/doccmd_*.py", "*/doccmd_*/*", ".context", ".venv" ]
 ignore_names = [
     # Async context manager dunder
     "__aexit__",
