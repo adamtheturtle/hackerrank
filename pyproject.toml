@@ -628,8 +628,9 @@ report.show_missing = true
 [tool.towncrier]
 # Write the same native Markdown file used by documentation and GitHub releases.
 directory = "newsfragments"
+template = ".github/towncrier.md.jinja"
 filename = "docs/source/changelog/{version}.md"
-title_format = "# {version} ({project_date})"
+title_format = ""
 issue_format = "[#{issue}](https://github.com/adamtheturtle/hackerrank/issues/{issue})"
 single_file = false
 # Reject invalid fragment names instead of silently losing release entries.
