@@ -2,11 +2,14 @@
 
 from hackerrank.types import QuestionType
 
-_MAX_CUSTOM_SYSTEM_PROMPT_LENGTH = 15_000
+DEFAULT_SYSTEM_PROMPT_MAX_CHARS = 40_000
 
 
 def validate_custom_system_prompt(
-    *, question_type: str | None, custom_system_prompt: str | None
+    *,
+    question_type: str | None,
+    custom_system_prompt: str | None,
+    system_prompt_max_chars: int = DEFAULT_SYSTEM_PROMPT_MAX_CHARS,
 ) -> None:
     """Reject overlong prompts and known unsupported question types.
 
@@ -17,15 +20,19 @@ def validate_custom_system_prompt(
     Args:
         question_type: Question type, or None to check length only.
         custom_system_prompt: Prompt to validate, or None to omit it.
+        system_prompt_max_chars: Maximum length in characters.
 
     Raises:
-        ValueError: If the prompt exceeds 15,000 characters or the known
+        ValueError: If the prompt exceeds the configured limit or the known
             question type does not support it.
     """
     if custom_system_prompt is None:
         return
-    if len(custom_system_prompt) > _MAX_CUSTOM_SYSTEM_PROMPT_LENGTH:
-        message = "custom_system_prompt must be at most 15,000 characters."
+    if len(custom_system_prompt) > system_prompt_max_chars:
+        message = (
+            "custom_system_prompt must be at most "
+            f"{system_prompt_max_chars:,} characters."
+        )
         raise ValueError(message)
     if (
         question_type is not None

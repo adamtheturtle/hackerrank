@@ -12,6 +12,7 @@ from beartype.door import TypeHint
 from hackerrank._question_validation import validate_question_prompt_body
 from hackerrank._request_urls import question_write_url
 from hackerrank._responses import object_response, response_data
+from hackerrank.question_validation import DEFAULT_SYSTEM_PROMPT_MAX_CHARS
 from hackerrank.types import JSONValue
 
 
@@ -113,6 +114,7 @@ def prepare_operation(
     path_parameters: Mapping[str, str | int] | None,
     query: Mapping[str, JSONValue] | None,
     body: Mapping[str, JSONValue] | None,
+    system_prompt_max_chars: int = DEFAULT_SYSTEM_PROMPT_MAX_CHARS,
 ) -> PreparedOperation:
     """Resolve a documented operation and encode its path/query inputs."""
     operations = api_operations()
@@ -161,7 +163,9 @@ def prepare_operation(
         "api_create_question",
         "api_update_question",
     }:
-        validate_question_prompt_body(body=body)
+        validate_question_prompt_body(
+            body=body, system_prompt_max_chars=system_prompt_max_chars
+        )
     return PreparedOperation(
         operation=selected,
         path=question_write_url(method=selected.method, url=path),

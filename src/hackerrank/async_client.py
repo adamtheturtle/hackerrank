@@ -59,7 +59,10 @@ from hackerrank._responses import (
 )
 from hackerrank._retries import async_request_with_retries, retry_question_read
 from hackerrank.api import APIResponse, prepare_operation
-from hackerrank.question_validation import validate_custom_system_prompt
+from hackerrank.question_validation import (
+    DEFAULT_SYSTEM_PROMPT_MAX_CHARS,
+    validate_custom_system_prompt,
+)
 from hackerrank.transports import (
     AsyncHTTPX2Transport,
     AsyncHTTPXTransport,
@@ -273,10 +276,13 @@ def _question_body(
     configuration: Mapping[str, JSONValue] | None,
     testcases: Sequence[Mapping[str, JSONValue]] | None,
     custom_system_prompt: str | None,
+    system_prompt_max_chars: int,
 ) -> dict[str, JSONValue]:
     """Build a JSON body for question create/update calls."""
     validate_custom_system_prompt(
-        question_type=question_type, custom_system_prompt=custom_system_prompt
+        question_type=question_type,
+        custom_system_prompt=custom_system_prompt,
+        system_prompt_max_chars=system_prompt_max_chars,
     )
     answer_value = (
         answer
@@ -1337,6 +1343,8 @@ class AsyncEnvironmentsNamespace(_AsyncNamespace):
 class AsyncQuestionsNamespace(_AsyncNamespace):
     """Async namespace for question operations."""
 
+    system_prompt_max_chars = DEFAULT_SYSTEM_PROMPT_MAX_CHARS
+
     def iter_all(
         self,
         *,
@@ -1563,7 +1571,8 @@ class AsyncQuestionsNamespace(_AsyncNamespace):
             configuration: Project configuration.
             testcases: Project scoring test cases.
             custom_system_prompt: AI assistant prompt for project questions,
-                up to 15,000 characters. None omits the field; an empty string
+                subject to the client character limit. None omits the field;
+                an empty string
                 explicitly clears it. Whitespace is preserved. Known
                 unsupported question types raise ValueError before a request.
 
@@ -1593,6 +1602,7 @@ class AsyncQuestionsNamespace(_AsyncNamespace):
                 configuration=configuration,
                 testcases=testcases,
                 custom_system_prompt=custom_system_prompt,
+                system_prompt_max_chars=self.system_prompt_max_chars,
             ),
             params=None,
             files=None,
@@ -1658,7 +1668,8 @@ class AsyncQuestionsNamespace(_AsyncNamespace):
             configuration: Project configuration to merge.
             testcases: New project scoring test cases.
             custom_system_prompt: AI assistant prompt for project questions,
-                up to 15,000 characters. None omits the field; an empty string
+                subject to the client character limit. None omits the field;
+                an empty string
                 explicitly clears it. Whitespace is preserved. Known
                 unsupported question types raise ValueError before a request.
 
@@ -1689,6 +1700,7 @@ class AsyncQuestionsNamespace(_AsyncNamespace):
                 configuration=configuration,
                 testcases=testcases,
                 custom_system_prompt=custom_system_prompt,
+                system_prompt_max_chars=self.system_prompt_max_chars,
             ),
             params=None,
             files=None,
@@ -1773,6 +1785,7 @@ class AsyncQuestionsNamespace(_AsyncNamespace):
             skip_unchanged=skip_unchanged,
             expected_type=expected_type,
             expected_status=expected_status,
+            system_prompt_max_chars=self.system_prompt_max_chars,
         )
         if body is None:
             return current
@@ -4024,6 +4037,8 @@ class AsyncAPINamespace(_AsyncNamespace):
     contract.
     """
 
+    system_prompt_max_chars = DEFAULT_SYSTEM_PROMPT_MAX_CHARS
+
     scim_base_url: str = _SCIM_BASE_URL
 
     async def call(
@@ -4059,6 +4074,7 @@ class AsyncAPINamespace(_AsyncNamespace):
             path_parameters=path_parameters,
             query=query,
             body=body,
+            system_prompt_max_chars=self.system_prompt_max_chars,
         )
         headers = self.headers
         base_url = self.base_url
@@ -4107,6 +4123,7 @@ class AsyncHackerRank:
         transport: AsyncTransport | None = None,
         retries: int = 0,
         pause: Callable[[float], Awaitable[None]] = sleep,
+        system_prompt_max_chars: int = DEFAULT_SYSTEM_PROMPT_MAX_CHARS,
     ) -> None:
         """Create a new async HackerRank client.
 
@@ -4132,7 +4149,15 @@ class AsyncHackerRank:
                 as a warning on the ``hackerrank`` logger.
             pause: The callable used to wait between attempts and template
                 updates.
+            system_prompt_max_chars: Maximum length of custom system prompts
+                in characters.
+
+        Raises:
+            ValueError: If the prompt limit is less than one.
         """
+        if system_prompt_max_chars < 1:
+            message = "system_prompt_max_chars must be positive."
+            raise ValueError(message)
         self.base_url: str = base_url.rstrip("/")
         self.scim_base_url: str = scim_base_url.rstrip("/")
         resolved_transport = (
@@ -4149,6 +4174,7 @@ class AsyncHackerRank:
             retries=retries,
             pause=pause,
         )
+        self.api.system_prompt_max_chars = system_prompt_max_chars
         self.api.scim_base_url = self.scim_base_url
         self.interviews: AsyncInterviewsNamespace = AsyncInterviewsNamespace(
             transport=resolved_transport,
@@ -4182,6 +4208,7 @@ class AsyncHackerRank:
             retries=retries,
             pause=pause,
         )
+        self.questions.system_prompt_max_chars = system_prompt_max_chars
         self.tests: AsyncTestsNamespace = AsyncTestsNamespace(
             transport=resolved_transport,
             base_url=self.base_url,

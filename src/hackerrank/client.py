@@ -52,7 +52,10 @@ from hackerrank._responses import (
 )
 from hackerrank._retries import request_with_retries, retry_question_read
 from hackerrank.api import APIResponse, prepare_operation
-from hackerrank.question_validation import validate_custom_system_prompt
+from hackerrank.question_validation import (
+    DEFAULT_SYSTEM_PROMPT_MAX_CHARS,
+    validate_custom_system_prompt,
+)
 from hackerrank.transports import (
     HTTPX2Transport,
     HTTPXTransport,
@@ -311,10 +314,13 @@ def _question_body(
     configuration: Mapping[str, JSONValue] | None,
     testcases: Sequence[Mapping[str, JSONValue]] | None,
     custom_system_prompt: str | None,
+    system_prompt_max_chars: int,
 ) -> dict[str, JSONValue]:
     """Build a JSON body for question create/update calls."""
     validate_custom_system_prompt(
-        question_type=question_type, custom_system_prompt=custom_system_prompt
+        question_type=question_type,
+        custom_system_prompt=custom_system_prompt,
+        system_prompt_max_chars=system_prompt_max_chars,
     )
     answer_value = (
         answer
@@ -1292,6 +1298,8 @@ class EnvironmentsNamespace(_Namespace):
 class QuestionsNamespace(_Namespace):
     """Namespace for question operations."""
 
+    system_prompt_max_chars = DEFAULT_SYSTEM_PROMPT_MAX_CHARS
+
     def iter_all(
         self,
         *,
@@ -1472,7 +1480,8 @@ class QuestionsNamespace(_Namespace):
             configuration: Project configuration.
             testcases: Project scoring test cases.
             custom_system_prompt: AI assistant prompt for project questions,
-                up to 15,000 characters. None omits the field; an empty string
+                subject to the client character limit. None omits the field;
+                an empty string
                 explicitly clears it. Whitespace is preserved. Known
                 unsupported question types raise ValueError before a request.
 
@@ -1499,6 +1508,7 @@ class QuestionsNamespace(_Namespace):
             configuration=configuration,
             testcases=testcases,
             custom_system_prompt=custom_system_prompt,
+            system_prompt_max_chars=self.system_prompt_max_chars,
         )
         response = self._request(
             method="POST",
@@ -1614,7 +1624,8 @@ class QuestionsNamespace(_Namespace):
             configuration: Project configuration to merge.
             testcases: New project scoring test cases.
             custom_system_prompt: AI assistant prompt for project questions,
-                up to 15,000 characters. None omits the field; an empty string
+                subject to the client character limit. None omits the field;
+                an empty string
                 explicitly clears it. Whitespace is preserved. Known
                 unsupported question types raise ValueError before a request.
 
@@ -1642,6 +1653,7 @@ class QuestionsNamespace(_Namespace):
             configuration=configuration,
             testcases=testcases,
             custom_system_prompt=custom_system_prompt,
+            system_prompt_max_chars=self.system_prompt_max_chars,
         )
         response = self._request(
             method="PUT",
@@ -1730,6 +1742,7 @@ class QuestionsNamespace(_Namespace):
             skip_unchanged=skip_unchanged,
             expected_type=expected_type,
             expected_status=expected_status,
+            system_prompt_max_chars=self.system_prompt_max_chars,
         )
         if body is None:
             return current
@@ -4006,6 +4019,8 @@ class APINamespace(_Namespace):
     contract.
     """
 
+    system_prompt_max_chars = DEFAULT_SYSTEM_PROMPT_MAX_CHARS
+
     scim_base_url: str = _SCIM_BASE_URL
 
     def call(
@@ -4041,6 +4056,7 @@ class APINamespace(_Namespace):
             path_parameters=path_parameters,
             query=query,
             body=body,
+            system_prompt_max_chars=self.system_prompt_max_chars,
         )
         headers = self.headers
         base_url = self.base_url
@@ -4089,6 +4105,7 @@ class HackerRank:
         transport: Transport | None = None,
         retries: int = 0,
         pause: Callable[[float], None] = sleep,
+        system_prompt_max_chars: int = DEFAULT_SYSTEM_PROMPT_MAX_CHARS,
     ) -> None:
         """Create a new HackerRank client.
 
@@ -4114,7 +4131,15 @@ class HackerRank:
                 as a warning on the ``hackerrank`` logger.
             pause: The callable used to wait between attempts and template
                 updates.
+            system_prompt_max_chars: Maximum length of custom system prompts
+                in characters.
+
+        Raises:
+            ValueError: If the prompt limit is less than one.
         """
+        if system_prompt_max_chars < 1:
+            message = "system_prompt_max_chars must be positive."
+            raise ValueError(message)
         self.base_url: str = base_url.rstrip("/")
         self.scim_base_url: str = scim_base_url.rstrip("/")
         resolved_transport = (
@@ -4131,6 +4156,7 @@ class HackerRank:
             retries=retries,
             pause=pause,
         )
+        self.api.system_prompt_max_chars = system_prompt_max_chars
         self.api.scim_base_url = self.scim_base_url
         self.interviews: InterviewsNamespace = InterviewsNamespace(
             transport=resolved_transport,
@@ -4162,6 +4188,7 @@ class HackerRank:
             retries=retries,
             pause=pause,
         )
+        self.questions.system_prompt_max_chars = system_prompt_max_chars
         self.tests: TestsNamespace = TestsNamespace(
             transport=resolved_transport,
             base_url=self.base_url,
