@@ -13,6 +13,7 @@ def question_update_body(
     skip_unchanged: bool,
     expected_type: str | None,
     expected_status: str | None,
+    system_prompt_max_chars: int,
 ) -> dict[str, JSONValue] | None:
     """Check the target and build a write body when an update is
     needed.
@@ -60,5 +61,7 @@ def question_update_body(
             f"Question {question.id} lacks fields required to update metadata"
         )
         raise ValueError(message)
-    validate_question_prompt_body(body=body)
+    validate_question_prompt_body(
+        body=body, system_prompt_max_chars=system_prompt_max_chars
+    )
     return body

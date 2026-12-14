@@ -80,7 +80,8 @@ Use ``hackerrank.types.QuestionType`` for known API question types.
 The clients continue to accept strings, and ``Question.type`` preserves unknown response values so newer server types remain readable.
 ``QuestionType.supports_custom_system_prompt`` and ``Question.supports_custom_system_prompt`` report known prompt support.
 
-Typed and generic question writes reject prompts longer than 15,000 characters and prompts supplied for known unsupported types before sending a request.
+Typed and generic question writes reject prompts longer than 40,000 characters by default and prompts supplied for known unsupported types before sending a request.
+Set ``system_prompt_max_chars`` on either client to override the character limit.
 Generic partial updates can omit the type.
 The server validates whether the field applies.
 Invalid requests retain the supplied prompt.

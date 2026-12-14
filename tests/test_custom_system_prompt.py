@@ -15,7 +15,7 @@ from hackerrank.types import Question, QuestionType
 
 _BASE = "https://www.hackerrank.com/x/api/v3/questions"
 _QUESTION = {"id": "q1", "type": "fullstack", "name": "Project"}
-_PROMPTS = [None, "", "  Give hints.\nDo not solve.  ", "\U0001f422" * 15_000]
+_PROMPTS = [None, "", "  Give hints.\nDo not solve.  ", "\U0001f422" * 40_000]
 
 
 def _assert_prompt(*, route: respx.Route, prompt: str | None) -> None:
@@ -121,7 +121,7 @@ async def test_async_prompt(*, prompt: str | None, question_type: str) -> None:
 
 @pytest.mark.parametrize(
     argnames=("question_type", "prompt", "message"),
-    argvalues=[(QuestionType.FULLSTACK, "x" * 15_001, "15,000")]
+    argvalues=[(QuestionType.FULLSTACK, "x" * 40_001, "40,000")]
     + [
         (kind, prompt, "not supported")
         for kind in QuestionType
@@ -165,7 +165,7 @@ def test_sync_rejects_invalid_prompt(
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
     argnames=("question_type", "prompt", "message"),
-    argvalues=[(QuestionType.FULLSTACK, "x" * 15_001, "15,000")]
+    argvalues=[(QuestionType.FULLSTACK, "x" * 40_001, "40,000")]
     + [
         (kind, prompt, "not supported")
         for kind in QuestionType
@@ -232,11 +232,51 @@ def test_validate_composed_prompt_offline() -> None:
     """A caller can validate an assembled prompt without knowing the
     type.
     """
-    prompt = "x" * 15_000
+    prompt = "x" * 40_000
     validate_custom_system_prompt(
         question_type=None, custom_system_prompt=prompt
     )
-    with pytest.raises(expected_exception=ValueError, match="15,000"):
+    with pytest.raises(expected_exception=ValueError, match="40,000"):
         validate_custom_system_prompt(
             question_type=None, custom_system_prompt=prompt + "x"
         )
+
+
+def test_configured_prompt_limit_applies_to_generic_and_typed_writes() -> None:
+    """Both write paths use the configured character limit."""
+    with (
+        respx.mock(assert_all_mocked=True) as router,
+        HackerRank(api_key="test-key", system_prompt_max_chars=5) as client,
+    ):
+        route = router.post(url=_BASE + "/").respond(
+            status_code=200, json=_QUESTION
+        )
+        _ = client.questions.create(
+            name="Project",
+            type=QuestionType.FULLSTACK,
+            problem_statement="Build it.",
+            recommended_duration=60,
+            custom_system_prompt="Hints",
+        )
+        _assert_prompt(route=route, prompt="Hints")
+        with pytest.raises(
+            expected_exception=ValueError, match="5 characters"
+        ):
+            _ = client.api.call(
+                operation="api_create_question",
+                body={"type": "fullstack", "custom_system_prompt": "Hints!"},
+            )
+        assert len(router.calls) == 1
+
+
+@pytest.mark.parametrize(
+    argnames="client_type", argvalues=[HackerRank, AsyncHackerRank]
+)
+def test_client_requires_positive_prompt_limit(
+    *, client_type: type[HackerRank | AsyncHackerRank]
+) -> None:
+    """Reject an invalid override when configuring either client."""
+    with pytest.raises(
+        expected_exception=ValueError, match="must be positive"
+    ):
+        _ = client_type(api_key="test-key", system_prompt_max_chars=0)

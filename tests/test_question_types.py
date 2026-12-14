@@ -115,7 +115,7 @@ async def _call_generic_question(
         ),
         ({"type": "whiteboard", "custom_system_prompt": ""}, ValueError),
         (
-            {"type": "fullstack", "custom_system_prompt": "x" * 15_001},
+            {"type": "fullstack", "custom_system_prompt": "x" * 40_001},
             ValueError,
         ),
         ({"type": "fullstack", "custom_system_prompt": 1}, TypeError),
