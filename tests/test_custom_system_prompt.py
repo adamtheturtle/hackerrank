@@ -267,3 +267,16 @@ def test_configured_prompt_limit_applies_to_generic_and_typed_writes() -> None:
                 body={"type": "fullstack", "custom_system_prompt": "Hints!"},
             )
         assert len(router.calls) == 1
+
+
+@pytest.mark.parametrize(
+    argnames="client_type", argvalues=[HackerRank, AsyncHackerRank]
+)
+def test_client_requires_positive_prompt_limit(
+    *, client_type: type[HackerRank | AsyncHackerRank]
+) -> None:
+    """Reject an invalid override when configuring either client."""
+    with pytest.raises(
+        expected_exception=ValueError, match="must be positive"
+    ):
+        _ = client_type(api_key="test-key", system_prompt_max_chars=0)
