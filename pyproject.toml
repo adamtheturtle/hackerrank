@@ -81,6 +81,7 @@ dev = [
     "pytest-asyncio==1.5.0",
     "pytest-beartype==0.3.0",
     "pytest-cov==7.1.0",
+    "pytest-fail-on-skip==2026.12.16",
     "pytest-httpx2==1.0.0",
     "pyyaml==6.0.4",
     "respx==0.23.1",
@@ -613,6 +614,16 @@ asyncio_mode = "strict"
 beartype_packages = [ "hackerrank" ]
 beartype_test_fixtures = true
 beartype_tests = true
+fail_on_skip = [
+    "README.rst",
+    "docs",
+    "tests/async_client",
+    "tests/client",
+    "tests/client_edge_cases",
+    "tests/endpoints",
+    "tests/models",
+    "tests/retries",
+]
 log_cli = true
 xfail_strict = true
 

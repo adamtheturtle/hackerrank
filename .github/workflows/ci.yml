@@ -45,7 +45,8 @@ jobs:
           cache-dependency-glob: '**/pyproject.toml'
 
       - name: Compare the checked-in schema with HackerRank
-        run: uv run --group=dev --python=3.14 pytest --run-network -m network tests/test_openapi.py
+        run: uv run --group=dev --python=3.14 pytest --fail-on-skip=. --run-network
+          -m network .
 
   build:
     strategy:
@@ -70,7 +71,7 @@ jobs:
         run: |
           # We run tests against "." and not the tests directory as we test the README
           # and documentation.
-          uv run --group=dev --python=${{ matrix.python-version }} pytest -s -vvv . --cov --cov-config=pyproject.toml
+          uv run --group=dev --python=${{ matrix.python-version }} pytest -m "not network" --fail-on-skip=. -s -vvv . --cov --cov-config=pyproject.toml
 
   completion-ci:
     needs: [build, crosshair]
