@@ -289,35 +289,34 @@ def _question_body(
         if isinstance(answer, int | str) or answer is None
         else list(answer)
     )
-    return _drop_none(
-        {
-            "name": name,
-            "type": str(object=question_type),
-            "internal_notes": internal_notes,
-            "languages": (list(languages) if languages is not None else None),
-            "problem_statement": problem_statement,
-            "recommended_duration": recommended_duration,
-            "tags": list(tags) if tags is not None else None,
-            "options": (list(options) if options is not None else None),
-            "answer": answer_value,
-            "score": score,
-            "environment_id": environment_id,
-            "role_type": role_type,
-            "scoring_command": scoring_command,
-            "scoring_files": (
-                list(scoring_files) if scoring_files is not None else None
-            ),
-            "readonly_paths": (
-                list(readonly_paths) if readonly_paths is not None else None
-            ),
-            "default_files": (
-                list(default_files) if default_files is not None else None
-            ),
-            "configuration": configuration,
-            "testcases": (list(testcases) if testcases is not None else None),
-            "custom_system_prompt": custom_system_prompt,
-        },
-    )
+    body: dict[str, JSONValue] = {
+        "name": name,
+        "type": str(object=question_type),
+        "internal_notes": internal_notes,
+        "languages": (list(languages) if languages is not None else None),
+        "problem_statement": problem_statement,
+        "recommended_duration": recommended_duration,
+        "tags": list(tags) if tags is not None else None,
+        "options": (list(options) if options is not None else None),
+        "answer": answer_value,
+        "score": score,
+        "environment_id": environment_id,
+        "role_type": role_type,
+        "scoring_command": scoring_command,
+        "scoring_files": (
+            list(scoring_files) if scoring_files is not None else None
+        ),
+        "readonly_paths": (
+            list(readonly_paths) if readonly_paths is not None else None
+        ),
+        "default_files": (
+            list(default_files) if default_files is not None else None
+        ),
+        "configuration": configuration,
+        "testcases": (list(testcases) if testcases is not None else None),
+        "custom_system_prompt": custom_system_prompt,
+    }
+    return _drop_none(body)
 
 
 @beartype

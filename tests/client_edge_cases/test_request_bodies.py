@@ -18,7 +18,7 @@ def test_sync_requires_body() -> None:
     """Omitting ``body`` is rejected locally."""
     client = HackerRank(api_key="test-key")
     with pytest.raises(expected_exception=TypeError):
-        client.questions.generate_codestubs(  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[missing-argument, unused-call-result]  # pylint: disable=missing-kwoa  # ty: ignore[missing-argument]
+        client.questions.generate_codestubs(  # mypy: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[missing-argument, unused-call-result]  # pylint: disable=missing-kwoa  # ty: ignore[missing-argument]
             question_id="q1",
         )
 
@@ -28,7 +28,7 @@ async def test_async_requires_body() -> None:
     """Omitting ``body`` is rejected locally in the async client."""
     client = AsyncHackerRank(api_key="test-key")
     with pytest.raises(expected_exception=TypeError):
-        await client.questions.generate_codestubs(  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[missing-argument]  # pylint: disable=missing-kwoa  # ty: ignore[missing-argument]
+        await client.questions.generate_codestubs(  # mypy: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[missing-argument]  # pylint: disable=missing-kwoa  # ty: ignore[missing-argument]
             question_id="q1",
         )
 
