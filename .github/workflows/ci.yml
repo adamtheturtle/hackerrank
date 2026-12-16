@@ -45,7 +45,8 @@ jobs:
           cache-dependency-glob: '**/pyproject.toml'
 
       - name: Compare the checked-in schema with HackerRank
-        run: uv run --group=dev --python=3.14 pytest --fail-on-skip=. --run-network -m network .
+        run: uv run --group=dev --python=3.14 pytest --fail-on-skip=. --run-network
+          -m network .
 
   build:
     strategy:
