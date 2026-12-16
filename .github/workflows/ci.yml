@@ -31,6 +31,22 @@ jobs:
           uv run --group=dev --group=crosshair
           crosshair check --analysis_kind=PEP316 src/hackerrank/
 
+  live-openapi:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+          cache-dependency-glob: '**/pyproject.toml'
+
+      - name: Compare the checked-in schema with HackerRank
+        run: uv run --group=dev --python=3.14 pytest --run-network -m network tests/test_openapi.py
+
   build:
     strategy:
       matrix:

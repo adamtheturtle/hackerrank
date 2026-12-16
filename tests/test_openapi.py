@@ -197,8 +197,24 @@ def test_includes_current_interview_fields() -> None:
         assert "properties" in definition
         properties = definition["properties"]
         assert "ai_assistant_available" in properties
+        assert "desktop_app_enabled" in properties
         assert "interviewers" in properties
         assert "replace_interviewers" in properties
+
+
+def test_includes_ai_interviewer_results() -> None:
+    """Candidate responses document AI interviewer feedback."""
+    definitions = _load_checked_in_spec()["definitions"]
+    for name in (
+        "TestCandidateIndex",
+        "TestCandidateShow",
+        "TestCandidateRef",
+    ):
+        definition = definitions[name]
+        assert "properties" in definition
+        properties = definition["properties"]
+        assert "ai_interviewer_overall_summary" in properties
+        assert "ai_interviewer_sections_split" in properties
 
 
 def test_remote_document_matches_after_normalize() -> None:
