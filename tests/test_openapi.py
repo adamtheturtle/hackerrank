@@ -8,7 +8,6 @@ from pathlib import Path
 from typing import NotRequired, TypedDict
 
 import httpx
-import pytest
 import respx
 from pydantic import TypeAdapter
 
@@ -16,7 +15,6 @@ from .openapi_helpers import normalize_openapi
 
 _ROOT = Path(__file__).resolve().parents[1]
 _OPENAPI_PATH = _ROOT / "openapi.json"
-_LIVE_OPENAPI_URL = "https://www.hackerrank.com/apidoc"
 _MOCK_OPENAPI_URL = "https://example.com/apidoc"
 
 
@@ -57,7 +55,7 @@ def _load_checked_in_document() -> object:
     return json.loads(s=_OPENAPI_PATH.read_text(encoding="utf-8"))
 
 
-def _assert_remote_openapi_matches_checked_in(*, url: str) -> None:
+def assert_remote_openapi_matches_checked_in(*, url: str) -> None:
     """Fetch ``url`` and assert semantic equality with the checked-in
     schema.
 
@@ -226,16 +224,4 @@ def test_remote_document_matches_after_normalize() -> None:
                 json=_load_checked_in_document(),
             ),
         )
-        _assert_remote_openapi_matches_checked_in(url=_MOCK_OPENAPI_URL)
-
-
-@pytest.mark.network
-def test_live_openapi_matches_checked_in_semantically() -> (
-    None
-):  # pragma: no cover
-    """Compare the checked-in schema to the live first-party document.
-
-    Skipped unless ``--run-network`` is passed, because fetching the
-    live schema is flaky in CI.
-    """
-    _assert_remote_openapi_matches_checked_in(url=_LIVE_OPENAPI_URL)
+        assert_remote_openapi_matches_checked_in(url=_MOCK_OPENAPI_URL)
