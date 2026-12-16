@@ -13,6 +13,7 @@ Whitespace
 acknowledgement
 aclose
 api
+arg
 asc
 async
 asyncio
@@ -53,6 +54,7 @@ io
 iterable
 json
 kwargs
+kwoa
 lastname
 linters
 linting
