@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import NotRequired, TypedDict
 
 import httpx
+import pytest
 import respx
 from pydantic import TypeAdapter
 
@@ -225,3 +226,13 @@ def test_remote_document_matches_after_normalize() -> None:
             ),
         )
         assert_remote_openapi_matches_checked_in(url=_MOCK_OPENAPI_URL)
+
+
+@pytest.mark.network
+def test_live_openapi_matches_checked_in_semantically() -> (
+    None
+):  # pragma: no cover
+    """Compare the checked-in schema with the live HackerRank API."""
+    assert_remote_openapi_matches_checked_in(
+        url="https://www.hackerrank.com/apidoc"
+    )
