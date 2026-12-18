@@ -610,12 +610,13 @@ analysis.strict-equality-semantics = true
 analysis.strict-generic-narrowing = true
 
 [tool.pytest]
-allow_skip = [ "tests/test_live_openapi.py" ]
+addopts = [ "-m", "not network" ]
 asyncio_mode = "strict"
 beartype_packages = [ "hackerrank" ]
 beartype_test_fixtures = true
 beartype_tests = true
 log_cli = true
+markers = [ "network: fetch live resources with pytest -m network" ]
 xfail_strict = true
 
 [tool.coverage]

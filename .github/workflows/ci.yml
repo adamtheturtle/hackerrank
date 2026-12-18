@@ -45,8 +45,7 @@ jobs:
           cache-dependency-glob: '**/pyproject.toml'
 
       - name: Compare the checked-in schema with HackerRank
-        run: uv run --group=dev --python=3.14 pytest -o allow_skip= --run-network
-          -m network .
+        run: uv run --group=dev --python=3.14 pytest -m network .
 
   build:
     strategy:
@@ -71,7 +70,7 @@ jobs:
         run: |
           # We run tests against "." and not the tests directory as we test the README
           # and documentation.
-          uv run --group=dev --python=${{ matrix.python-version }} pytest -m "not network" -s -vvv . --cov --cov-config=pyproject.toml
+          uv run --group=dev --python=${{ matrix.python-version }} pytest -s -vvv . --cov --cov-config=pyproject.toml
 
   completion-ci:
     needs: [build, crosshair]
