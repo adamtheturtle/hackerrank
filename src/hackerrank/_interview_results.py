@@ -56,7 +56,7 @@ class InterviewArtifactQuestion:
     role_type: str | None
     project_mode: str | None
 
-    ai_session_archives: list[str] = field(default_factory=list[str])
+    ai_session_archives: list[str] = field(default_factory=list[str])  # noqa: NOD001 - preserve the public constructor
 
     @classmethod
     def from_dict(cls, *, data: object) -> Self:
