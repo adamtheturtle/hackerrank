@@ -1,6 +1,6 @@
 """Response models for Interviews V2 artifacts and interviewer notes."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Self, TypedDict
 
 from hackerrank._responses import (
@@ -24,7 +24,7 @@ class _Question(TypedDict):
     question_sequence: int
     library_question_id: str | None
     qtype: str
-    artifacts: dict[str, _Descriptor]
+    artifacts: dict[str, object]
 
 
 class _NoteReference(TypedDict):
@@ -56,12 +56,17 @@ class InterviewArtifactQuestion:
     role_type: str | None
     project_mode: str | None
 
+    ai_session_archives: list[str] = field(default_factory=list[str])
+
     @classmethod
     def from_dict(cls, *, data: object) -> Self:
         """Decode a question, preserving unknown artifact names."""
         value = response_data(data, _Question)
         optional = response_data(data, dict[str, object])
+        artifacts = value["artifacts"].copy()
+        archives = artifacts.pop("ai_session_archives", [])
         return cls(
+            ai_session_archives=response_items(value=archives, item_type=str),
             tab_id=value["tab_id"],
             question_sequence=value["question_sequence"],
             library_question_id=value["library_question_id"],
@@ -71,7 +76,9 @@ class InterviewArtifactQuestion:
                     state=descriptor["state"],
                     location=descriptor["location"],
                 )
-                for key, descriptor in value["artifacts"].items()
+                for key, descriptor in response_data(
+                    artifacts, dict[str, _Descriptor]
+                ).items()
             },
             question_name=optional_response(
                 optional.get("question_name"), str

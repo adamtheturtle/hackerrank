@@ -23,7 +23,13 @@ _BASE = "https://www.hackerrank.com/x/api/v3"
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize(argnames="asynchronous", argvalues=[False, True])
-async def test_artifacts_and_pending(*, asynchronous: bool) -> None:
+@pytest.mark.parametrize(
+    argnames="archives",
+    argvalues=[None, [], ["https://example.com/1", "https://example.com/2"]],
+)
+async def test_artifacts_and_pending(
+    *, asynchronous: bool, archives: list[str] | None
+) -> None:
     """Decode available and missing artifacts, then preserve HTTP 202."""
     payload = {
         "interview_id": "123",
@@ -38,6 +44,11 @@ async def test_artifacts_and_pending(*, asynchronous: bool) -> None:
                 "question_name": "Example",
                 "problem_statement": None,
                 "artifacts": {
+                    **(
+                        {}
+                        if archives is None
+                        else {"ai_session_archives": archives}
+                    ),
                     "submitted_code_url": {
                         "state": "available",
                         "location": "https://example.com/code?signature=example",
@@ -86,6 +97,9 @@ async def test_artifacts_and_pending(*, asynchronous: bool) -> None:
     assert question.qtype == "code"
     assert question.project_mode is None
     assert result.transcript_url.state == "unavailable"
+    assert result.questions[0].ai_session_archives == (
+        [] if archives is None else archives
+    )
     assert result.questions[0].artifacts["future_artifact"].location is None
     expected_evaluator = 8
     assert result.interviewer_notes[0].evaluator_id == expected_evaluator
